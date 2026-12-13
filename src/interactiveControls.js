@@ -14,8 +14,8 @@ function renderTex(el, tex, display = true) {
   katex.render(tex, el, { displayMode: display, throwOnError: false });
 }
 
-export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
-  // Slide 3: 14.38 Live Coaxial Probe Sliders -> updates BOTH KaTeX & Three.js 3D model!
+export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickActors = null) {
+  // Slide 3: 14.38 Live Coaxial Probe Sliders -> updates KaTeX, Three.js 3D model, & Stickman Actor
   const sliderH = document.getElementById('slider-h');
   const sliderD = document.getElementById('slider-d');
   const valH = document.getElementById('val-h');
@@ -26,7 +26,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
   if (sliderH && sliderD) {
     const lam0 = 3.0, er = 2.2, eta0 = 120 * Math.PI;
     const k = (2 * Math.PI * Math.sqrt(er)) / lam0;
-    const sync = () => {
+    const sync = (actorKind = null) => {
       const h = parseFloat(sliderH.value);
       const d = parseFloat(sliderD.value);
       valH.textContent = `${h.toFixed(4)} cm`;
@@ -34,13 +34,15 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
       const xf = -((eta0 * h) / lam0) * (Math.log((k * d) / 4) + 0.5772);
       renderTex(readEq, String.raw`X_f = -\frac{\eta_0 h}{\lambda_0}\left[\ln\!\left(\frac{kd}{4}\right)+0.5772\right] = \mathbf{+j${xf.toFixed(2)}\;\Omega}`);
       if (threeCtrl.updateProbe3D) threeCtrl.updateProbe3D(h, d);
+      if (actorKind && stickActors) stickActors.onProbeAdjust(h, d, actorKind);
     };
-    sliderH.addEventListener('input', () => { soundFX.play('tick'); sync(); });
-    sliderD.addEventListener('input', () => { soundFX.play('tick'); sync(); });
+    sliderH.addEventListener('input', () => { soundFX.play('tick'); sync('h'); });
+    sliderD.addEventListener('input', () => { soundFX.play('tick'); sync('d'); });
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         soundFX.play('lock');
         sliderH.value = '0.1575'; sliderD.value = '0.100'; sync();
+        if (stickActors) stickActors.onProbeMode('reset');
       });
     }
     sync();
@@ -54,6 +56,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
       b.classList.add('active-tab');
       soundFX.play('click');
       if (threeCtrl.setProbeMode) threeCtrl.setProbeMode(b.dataset.probeMode);
+      if (stickActors) stickActors.onProbeMode(b.dataset.probeMode);
     });
   });
 
@@ -252,12 +255,13 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
   if (sliderY0) {
     const L = 0.9068, R0 = 152.44, Zc = 68.27;
     let wasMatched = false;
-    const syncY0 = (fromUser = false) => {
+    const syncY0 = (fromUser = false, snapped = false) => {
       const y0 = parseFloat(sliderY0.value);
       const rin = R0 * Math.pow(Math.cos((Math.PI * y0) / L), 2);
       const gamma = Math.abs((rin - Zc) / (rin + Zc));
       const vswr = (1 + gamma) / Math.max(0.001, 1 - gamma);
       const s11Db = 20 * Math.log10(Math.max(0.001, gamma));
+      const refPct = gamma * gamma * 100;
       const matched = gamma < 0.02;
       if (fromUser) {
         if (matched && !wasMatched) soundFX.play('lock');
@@ -270,19 +274,21 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
           `<span>R_in(y₀) = <strong style="color:${matched ? '#4ADE80' : '#93C5FD'}">${rin.toFixed(2)} Ω</strong></span>` +
           `<span>|Γ| = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${gamma.toFixed(3)}</strong></span>` +
           `<span>VSWR = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${vswr.toFixed(2)}</strong></span>` +
-          `<span>S₁₁ = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${s11Db.toFixed(1)} dB</strong></span>`;
+          `<span>S₁₁ = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${s11Db.toFixed(1)} dB</strong></span>` +
+          `<span>Refl = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${refPct.toFixed(1)}%</strong></span>`;
       }
       if (threeCtrl.updateInset3D) threeCtrl.updateInset3D(y0);
+      if ((fromUser || snapped) && stickActors) stickActors.onInsetCarve(y0, matched, snapped);
     };
-    sliderY0.addEventListener('input', () => syncY0(true));
+    sliderY0.addEventListener('input', () => syncY0(true, false));
     if (btnSnapY0) {
       btnSnapY0.addEventListener('click', () => {
         sliderY0.value = '0.2418';
         soundFX.play('lock');
-        syncY0(false);
+        syncY0(false, true);
       });
     }
-    syncY0(false);
+    syncY0(false, false);
   }
 
   // Slide 12: Camera View Preset Buttons (Isometric / Top PCB)
@@ -423,6 +429,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
       b.classList.add('active-tab');
       soundFX.play('click');
       if (threeCtrl.setHornRFMode) threeCtrl.setHornRFMode(b.dataset.hornRf);
+      if (stickActors) stickActors.onHornRFMode(b.dataset.hornRf);
     });
   });
 
@@ -433,6 +440,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
       b.classList.add('active-tab');
       soundFX.play('click');
       if (threeCtrl.setHornFinish) threeCtrl.setHornFinish(b.dataset.hornFinish);
+      if (stickActors) stickActors.onHornFinish(b.dataset.hornFinish);
     });
   });
 

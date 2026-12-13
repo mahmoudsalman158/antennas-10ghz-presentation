@@ -491,7 +491,7 @@ export function initBonusFinale(getActiveSlideIndex) {
 
   function loop() {
     requestAnimationFrame(loop);
-    if (getActiveSlideIndex() !== 17) return;
+    if (getActiveSlideIndex() !== 18) return;
     animPhase += 0.13;
     const dx = stickState.targetX - stickState.x;
     if (Math.abs(dx) > 4) { stickState.x += dx * 0.12; stickState.facing = dx > 0 ? 1 : -1; }

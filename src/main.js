@@ -5,6 +5,8 @@ import gsap from 'gsap';
 import { createThreeScenes } from './threeScenes.js';
 import { StickmanTransitionDirector, initBonusFinale } from './stickmanTransitions.js';
 import { initInteractiveControls } from './interactiveControls.js';
+import { initStickman3DActors } from './stickman3DActors.js';
+import { initRFChallengeGame } from './rfChallengeGame.js';
 import { soundFX } from './soundEngine.js';
 
 const stage = document.getElementById('deck-stage');
@@ -119,7 +121,9 @@ renderMathInElement(document.body, {
 });
 
 const threeCtrl = createThreeScenes(getActiveSlideIndex);
-initInteractiveControls(threeCtrl, getActiveSlideIndex);
+const stickActors = initStickman3DActors(getActiveSlideIndex);
+initInteractiveControls(threeCtrl, getActiveSlideIndex, stickActors);
+initRFChallengeGame(getActiveSlideIndex, goTo);
 initBonusFinale(getActiveSlideIndex);
 updateChrome(0);
 animateSlideEntrance(slides[0]);

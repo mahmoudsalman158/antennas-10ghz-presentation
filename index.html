@@ -98,6 +98,7 @@
           <div class="canvas-wrap">
             <span class="spec-tag">RT/duroid 5880 · 4-Bolt SMA</span>
             <canvas id="lab-1438-3d"></canvas>
+            <canvas id="actor-s3" class="stick-actor-overlay"></canvas>
           </div>
           <div class="stage-controls">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -455,6 +456,7 @@
           <div class="canvas-wrap">
             <span class="spec-tag">Edge-Launch SMA · Z_c = 68.27 Ω</span>
             <canvas id="lab-s12-3d"></canvas>
+            <canvas id="actor-s12" class="stick-actor-overlay"></canvas>
           </div>
           <div class="stage-controls" style="display:flex; flex-direction:column; gap:10px;">
             <div class="control-row" style="margin:0;">
@@ -466,8 +468,14 @@
                 <button class="btn-dark-tab" data-inset-view="top">Top PCB</button>
               </div>
             </div>
-            <div id="lab-s12-stats" style="display:flex; justify-content:space-around; font-size:20px; padding-top:4px;"></div>
+            <div id="lab-s12-stats" style="display:flex; justify-content:space-around; font-size:19px; padding-top:4px;"></div>
           </div>
+        </div>
+        <div class="card accent-blue anim" style="padding:13px 22px; display:flex; justify-content:space-between; align-items:center; gap:20px;">
+          <span style="font-size:16.5px; color:#384963;">
+            <strong style="color:#0E1C36;">Before Inset (y = 0):</strong> 14.5% power reflected (|Γ| = 0.38, VSWR = 2.23) &nbsp;→&nbsp; <strong style="color:#14804A;">At y₀ = 0.2418 cm:</strong> 0% reflection without external matching circuits.
+          </span>
+          <span style="font-size:15px; font-weight:700; color:#1D5BFF; white-space:nowrap;">Next: 20 dB Horn (Ch. 13)</span>
         </div>
       </div>
     </section>
@@ -486,22 +494,42 @@
           $$\lambda = \frac{c}{f} = 3.0\text{ cm}, \qquad D_c(\text{dB}) = 15 + 5 = \mathbf{20\text{ dB}} \;\;\Longrightarrow\;\; D_c = 10^{20/10} = \mathbf{100}$$
         </div>
 
-        <div class="card anim" style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:24px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-size:22px; font-weight:700; color:#0E1C36;">Decibel to Linear Directivity Scale:</div>
-            <div style="display:flex; gap:12px;">
-              <button id="btn-gain-15" class="btn btn-outline">Reference Horn (15 dB)</button>
-              <button id="btn-gain-20" class="btn btn-outline active-tab">Design Target (+5 dB = 20 dB)</button>
+        <div class="grid-2-eq anim" style="flex:1;">
+          <div class="card" style="display:flex; flex-direction:column; justify-content:center; gap:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div style="font-size:20px; font-weight:700; color:#0E1C36;">Directivity Scale:</div>
+              <div style="display:flex; gap:10px;">
+                <button id="btn-gain-15" class="btn btn-outline" style="padding:8px 14px; font-size:15px;">Reference (15 dB)</button>
+                <button id="btn-gain-20" class="btn btn-outline active-tab" style="padding:8px 14px; font-size:15px;">Target (+5 dB = 20 dB)</button>
+              </div>
             </div>
+
+            <div style="width:100%; height:40px; border-radius:10px; background:#E7E2D7; overflow:hidden;">
+              <div id="gain-linear-bar" style="height:100%; width:100%; background:linear-gradient(90deg, #1D5BFF, #14804A); transition:width 0.5s var(--ease-expo);"></div>
+            </div>
+            <div id="gain-linear-val" style="font-size:22px; font-weight:700; color:#0E1C36; text-align:center;"></div>
+            <p style="font-size:17.5px; color:#475569; text-align:center;">
+              A 5 dB gain increase multiplies linear directivity by 3.16× (from 31.6 to 100). Always substitute linear D_c = 100 into aperture equations.
+            </p>
           </div>
 
-          <div style="width:100%; height:44px; border-radius:10px; background:#E7E2D7; overflow:hidden;">
-            <div id="gain-linear-bar" style="height:100%; width:100%; background:linear-gradient(90deg, #1D5BFF, #14804A); transition:width 0.5s var(--ease-expo);"></div>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card accent-blue">
+              <div class="card-label blue">Design Specifications</div>
+              <ul class="en-list" style="color:#0E1C36; font-weight:600; font-size:18px;">
+                <li>Operating frequency: f = 10 GHz (λ = 3.0 cm)</li>
+                <li>Reference standard horn: 15 dB (+5 dB boost → 20 dB)</li>
+                <li>Linear directivity target: D_c = 10^(20/10) = 100</li>
+              </ul>
+            </div>
+            <div class="card accent-red tint-red" style="flex:1;">
+              <div class="card-label red">The Quadratic Phase-Error Limit</div>
+              <ul class="en-list" style="font-size:18px;">
+                <li>Widening aperture dₘ raises directivity up to an optimum limit.</li>
+                <li>Beyond that limit, spherical wavefront lag at the rim causes destructive interference and main-lobe collapse.</li>
+              </ul>
+            </div>
           </div>
-          <div id="gain-linear-val" style="font-size:25px; font-weight:700; color:#0E1C36; text-align:center;"></div>
-          <p style="font-size:19px; color:#475569; text-align:center;">
-            A 5 dB gain increase multiplies linear directivity by 3.16× (from 31.6 to 100). Always substitute linear D_c = 100 into aperture formulas.
-          </p>
         </div>
       </div>
     </section>
@@ -517,7 +545,7 @@
       <h2 class="slide-title anim">Quadratic Phase Error and Optimum Efficiency (52.2%)</h2>
       <div class="slide-body">
         <div class="math-card compact anim">
-          $$d_m = \sqrt{3\,l\,\lambda} \;\;\Longrightarrow\;\; \varepsilon_{ap} = \mathbf{52.2\%}\;(0.522), \qquad D_c = \varepsilon_{ap}\left(\frac{\pi d_m}{\lambda}\right)^2$$
+          $$s = \frac{3\lambda}{8} \;\Longrightarrow\; d_m = \sqrt{3\,l\,\lambda} \;\Longrightarrow\; \varepsilon_{ap} = \mathbf{52.2\%}\;(0.522), \qquad D_c = \varepsilon_{ap}\left(\frac{\pi d_m}{\lambda}\right)^2$$
         </div>
         <div class="stage-light anim" style="flex:1;">
           <canvas id="lab-s14-canvas" style="flex:1;"></canvas>
@@ -592,6 +620,7 @@
           <div class="canvas-wrap">
             <span class="spec-tag">X-Band Conical Horn · dₘ = 13.22 cm · l = 19.41 cm</span>
             <canvas id="lab-s16-3d"></canvas>
+            <canvas id="actor-s16" class="stick-actor-overlay"></canvas>
           </div>
           <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:14px;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -687,7 +716,42 @@
     </section>
 
     <!-- ====================================================================
-         SLIDE 18: INTERACTIVE BONUS CLOSING FOR DR. ESRAA
+         SLIDE 18: 10 GHz RF LAB CHALLENGE (3-ROUND ENGINEERING MINI-GAME)
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Lab Challenge</strong> &nbsp;|&nbsp; 10 GHz Antenna Tuning</span>
+        <span id="rfg-score" class="freq-pill">0 / 3 Verified</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 class="slide-title anim" style="margin:0;">10 GHz RF Lab Challenge</h2>
+        <div class="anim" style="display:flex; gap:10px; align-items:center;">
+          <button class="btn btn-outline active-tab" data-rfg-round="0" style="padding:8px 15px; font-size:14.5px;">1. Probe (14.38)</button>
+          <button class="btn btn-outline" data-rfg-round="1" style="padding:8px 15px; font-size:14.5px;">2. Inset (14.14)</button>
+          <button class="btn btn-outline" data-rfg-round="2" style="padding:8px 15px; font-size:14.5px;">3. Horn (13.27)</button>
+          <button id="rfg-reset" class="btn btn-outline" style="padding:8px 14px; font-size:14px;">Reset</button>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="stage-3d anim" style="flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 22px; background:#13223A; border-bottom:1px solid rgba(148,163,184,0.16);">
+            <span id="rfg-tag" style="font-size:13.5px; font-weight:700; color:#F0C475; letter-spacing:0.06em; text-transform:uppercase;">Round 1 / 3  |  Problem 14.38</span>
+            <span id="rfg-goal" style="font-size:16.5px; font-weight:600; color:#E2E8F0;"></span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="rf-game-canvas"></canvas>
+          </div>
+          <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:22px;">
+            <div id="rfg-controls" style="display:flex; align-items:center; gap:24px; flex:1;"></div>
+            <div id="rfg-status" style="font-size:17px; color:#CBD5E1; white-space:nowrap;"></div>
+            <button id="rfg-next" class="btn btn-primary" style="font-size:15px; padding:9px 18px; white-space:nowrap;">Skip Round →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 19: BONUS CLOSING FOR DR. ESRAA
          ==================================================================== -->
     <section class="slide">
       <div class="slide-top">
@@ -716,7 +780,7 @@
       <span class="nav-meta">Antenna Engineering  |  C. A. Balanis, Chapters 13 &amp; 14</span>
       <div id="progress-track"><div id="progress-fill"></div></div>
       <div class="nav-btns">
-        <span id="slide-counter" class="nav-meta" style="margin-right:10px;">01 / 18</span>
+        <span id="slide-counter" class="nav-meta" style="margin-right:10px;">01 / 19</span>
         <button class="nav-icon-btn" id="btn-prev" title="Previous">&#8249;</button>
         <button class="nav-icon-btn" id="btn-next" title="Next">&#8250;</button>
         <button class="nav-icon-btn" id="btn-sound" title="Sound (M)" aria-label="Toggle Sound">
