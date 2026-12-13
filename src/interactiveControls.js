@@ -15,6 +15,26 @@ function renderTex(el, tex, display = true) {
 }
 
 export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickActors = null) {
+  // Generic Internal 3D / 2D Schematic Tab Switchers across Slides 3, 7, 8, 12, 13, 16, 17
+  document.querySelectorAll('[data-pane-group]').forEach((group) => {
+    const btns = Array.from(group.querySelectorAll('[data-pane-target]'));
+    const overlayIds = btns
+      .map((b) => b.dataset.paneTarget)
+      .filter((id) => document.getElementById(id)?.classList.contains('diagram-overlay'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btns.forEach((x) => x.classList.remove('active'));
+        btn.classList.add('active');
+        soundFX.play('click');
+        const targetId = btn.dataset.paneTarget;
+        overlayIds.forEach((oid) => {
+          const el = document.getElementById(oid);
+          if (el) el.classList.toggle('show', oid === targetId);
+        });
+      });
+    });
+  });
+
   // Slide 3: 14.38 Live Coaxial Probe Sliders -> updates KaTeX, Three.js 3D model, & Stickman Actor
   const sliderH = document.getElementById('slider-h');
   const sliderD = document.getElementById('slider-d');
@@ -119,41 +139,49 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
     render();
   }
 
-  // Slide 7: Hoverable cos² Standing-Wave Plot
+  // Slide 7: Coupled cos² Resistance Curve + Live Carved Patch Cutout (mirrors Fig. 3 interactively!)
   const c7 = document.getElementById('lab-s7-canvas');
   const read7 = document.getElementById('lab-s7-readout');
   if (c7) {
-    c7.width = 1040; c7.height = 450;
+    c7.width = 1040; c7.height = 560;
     const ctx = c7.getContext('2d');
     const L = 0.9068;
-    let probeFrac = 0.0, wasCurveMatched = false;
+    const x0 = 330, x1 = 910, span = x1 - x0;
+    let probeFrac = 0.2418 / (L * 0.5); // starts right on the exact matched y0 = 0.2418 cm point!
+    let wasCurveMatched = true, waveT = 0;
+
     c7.addEventListener('mousemove', (e) => {
       const rect = c7.getBoundingClientRect();
-      probeFrac = clamp(((e.clientX - rect.left) / rect.width - 0.12) / 0.76, 0, 1);
+      const pxMouse = ((e.clientX - rect.left) / rect.width) * c7.width;
+      probeFrac = clamp((pxMouse - x0) / span, 0, 1);
       const yCm = probeFrac * (L * 0.5);
       const rVal = 152.44 * Math.pow(Math.cos((Math.PI * yCm) / L), 2);
       const nowMatch = Math.abs(rVal - 68.27) < 4.5;
       if (nowMatch && !wasCurveMatched) soundFX.play('lock', 0.7);
       wasCurveMatched = nowMatch;
     });
+
     const draw = () => {
       requestAnimationFrame(draw);
       if (getActiveSlideIndex() !== 6) return;
+      waveT += 0.08;
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c7.width, c7.height);
-      const x0 = 135, x1 = 925, yBase = 355, yTop = 78, span = x1 - x0;
+
+      // --- TOP HALF: R_in(y) = 152.44 * cos²(πy / L) Curve ---
+      const yTop = 58, yBase = 236;
       ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(x0, yTop - 14); ctx.lineTo(x0, yBase); ctx.lineTo(x1 + 30, yBase); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0, yTop - 10); ctx.lineTo(x0, yBase); ctx.lineTo(x1 + 26, yBase); ctx.stroke();
 
       const yZc = yBase - (68.27 / 160) * (yBase - yTop);
       ctx.strokeStyle = '#14804A'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(x0, yZc); ctx.lineTo(x1, yZc); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(x0, yZc); ctx.lineTo(x1 + 12, yZc); ctx.stroke(); ctx.setLineDash([]);
 
-      ctx.font = '700 17px "Space Grotesk", sans-serif'; ctx.textAlign = 'right';
-      ctx.fillStyle = '#14804A'; ctx.fillText('Z_c = 68.27 Ω', x0 - 14, yZc + 6);
-      ctx.fillStyle = '#C83228'; ctx.fillText('152.44 Ω', x0 - 14, yBase - (152.44 / 160) * (yBase - yTop) + 6);
-      ctx.fillStyle = '#64748B'; ctx.fillText('0 Ω', x0 - 14, yBase + 6);
+      ctx.font = '700 16px "Space Grotesk", sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#14804A'; ctx.fillText('Z_c = 68.27 Ω', x0 - 14, yZc + 5);
+      ctx.fillStyle = '#C83228'; ctx.fillText('152.44 Ω', x0 - 14, yBase - (152.44 / 160) * (yBase - yTop) + 5);
+      ctx.fillStyle = '#64748B'; ctx.fillText('0 Ω', x0 - 14, yBase + 5);
 
-      ctx.strokeStyle = '#1D5BFF'; ctx.lineWidth = 4.5;
+      ctx.strokeStyle = '#1D5BFF'; ctx.lineWidth = 4.2;
       ctx.beginPath();
       for (let i = 0; i <= 120; i++) {
         const f = i / 120;
@@ -165,18 +193,100 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
 
       const yCm = probeFrac * (L * 0.5);
       const rVal = 152.44 * Math.pow(Math.cos((Math.PI * yCm) / L), 2);
+      const gamma = Math.abs((rVal - 68.27) / (rVal + 68.27));
+      const vswr = (1 + gamma) / Math.max(0.001, 1 - gamma);
       const px = x0 + probeFrac * span, py = yBase - (rVal / 160) * (yBase - yTop);
       const isMatch = Math.abs(rVal - 68.27) < 4.5;
 
-      ctx.strokeStyle = isMatch ? '#14804A' : '#C26D2D'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, yBase); ctx.stroke(); ctx.setLineDash([]);
+      // Axis labels
+      ctx.fillStyle = '#475569'; ctx.font = '600 14.5px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('y = 0 (Edge)', x0 + 22, yBase + 22);
+      ctx.fillText('L / 2 = 0.4534 cm (Center)', x1 - 40, yBase + 22);
+
+      // --- BOTTOM HALF: Synchronized Carved Copper Patch (exact Fig. 3 geometry!) ---
+      const patchX = x0, patchY = 286, patchW = 635, patchH = 224;
+      const patchMidY = patchY + patchH * 0.5;
+      const insetPx = clamp(px - patchX, 0, span * 0.94);
+
+      // Vertical alignment dashed line dropping from curve point straight onto the carved inset slot!
+      ctx.strokeStyle = isMatch ? '#14804A' : '#C26D2D';
+      ctx.lineWidth = 2.4; ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, patchY + 4); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Solid copper patch body
+      ctx.fillStyle = '#C67332'; ctx.strokeStyle = '#7C3E10'; ctx.lineWidth = 2.5;
+      ctx.fillRect(patchX, patchY, patchW, patchH);
+      ctx.strokeRect(patchX, patchY, patchW, patchH);
+
+      // Carved white inset recess opening live to depth insetPx!
+      if (insetPx > 2) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(patchX - 2, patchMidY - 38, insetPx + 2, 76);
+        ctx.strokeStyle = '#7C3E10'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(patchX, patchMidY - 38); ctx.lineTo(patchX + insetPx, patchMidY - 38);
+        ctx.lineTo(patchX + insetPx, patchMidY + 38); ctx.lineTo(patchX, patchMidY + 38);
+        ctx.stroke();
+      }
+
+      // Microstrip feed strip entering from left (x = 58) straight into inset depth!
+      const feedStart = 58;
+      const feedLen = (patchX - feedStart) + insetPx + 2;
+      ctx.fillStyle = '#D9863D'; ctx.strokeStyle = '#7C3E10'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(feedStart, patchMidY - 17, feedLen, 34, 4); ctx.fill(); ctx.stroke();
+
+      // Animated traveling wave inside feed line (pure white smooth when matched, amber/red ripple if mismatched)
+      ctx.strokeStyle = isMatch ? '#FFFFFF' : '#FEF2F2';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let x = feedStart + 14; x <= patchX + insetPx - 8; x += 5) {
+        const yw = patchMidY + Math.sin(x * 0.065 - waveT) * 9 + (isMatch ? 0 : Math.sin(x * 0.065 + waveT * 1.15) * (gamma * 11));
+        if (x === feedStart + 14) ctx.moveTo(x, yw); else ctx.lineTo(x, yw);
+      }
+      ctx.stroke();
+
+      // Clean Fig. 3 callout labels on feed & patch
+      ctx.font = '700 17px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#1D5BFF'; ctx.fillText('Z_c = 68.27 Ω', (feedStart + patchX) * 0.5, patchMidY - 34);
+      ctx.fillStyle = isMatch ? '#14804A' : '#64748B';
+      ctx.font = '600 15px "Space Grotesk", sans-serif';
+      ctx.fillText(isMatch ? 'Matched Planar Transition' : `Mismatched (VSWR = ${vswr.toFixed(2)})`, (feedStart + patchX) * 0.5, patchMidY + 46);
+
+      // Patch interior label + live match pill
+      const patchTextX = Math.max(patchX + insetPx + 145, patchX + patchW * 0.64);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 18px "Space Grotesk", sans-serif';
+      ctx.fillText('PATCH LENGTH L = 0.9068 cm', patchTextX, patchY + 72);
+
+      const pillW = 248, pillH = 38;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = isMatch ? '#14804A' : '#C83228'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(patchTextX - pillW * 0.5, patchY + 114, pillW, pillH, 19); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isMatch ? '#14804A' : '#C83228'; ctx.font = '700 16px "Space Grotesk", sans-serif';
+      ctx.fillText(`|Γ| = ${gamma.toFixed(2)}  |  VSWR = ${vswr.toFixed(2)}`, patchTextX, patchY + 139);
+
+      // Live dimension bracket under inset cutout
+      if (insetPx > 26) {
+        const by = patchY + patchH - 22;
+        ctx.strokeStyle = isMatch ? '#14804A' : '#FFFFFF'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(patchX, by); ctx.lineTo(patchX + insetPx, by); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = isMatch ? '#14804A' : '#7C3E10'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(patchX + insetPx * 0.5 - 56, by + 6, 112, 26, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isMatch ? '#14804A' : '#0E1C36'; ctx.font = '700 14px "Space Grotesk", sans-serif';
+        ctx.fillText(`${yCm.toFixed(4)} cm`, patchX + insetPx * 0.5, by + 24);
+      }
+
+      // Curve probe marker + live floating readout tag
       ctx.fillStyle = isMatch ? '#14804A' : '#C26D2D';
-      ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, 9.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.stroke();
 
-      ctx.fillStyle = '#334155'; ctx.textAlign = 'center';
-      ctx.fillText('Radiating Edge (y = 0)', x0 + 35, yBase + 34);
-      ctx.fillText('Patch Center (y = L/2 = 0.4534 cm)', x1 - 45, yBase + 34);
+      const tagX = clamp(px + 92, x0 + 95, x1 - 75);
+      const tagY = Math.max(46, py - 34);
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = isMatch ? '#14804A' : '#C26D2D'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(tagX - 88, tagY - 18, 176, 32, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isMatch ? '#14804A' : '#0E1C36'; ctx.font = '700 15px "Space Grotesk", sans-serif';
+      ctx.fillText(`y = ${yCm.toFixed(4)} cm`, tagX, tagY + 3);
 
       if (read7) {
         read7.innerHTML = `Position y = <strong>${yCm.toFixed(4)} cm</strong> &nbsp;|&nbsp; Input Resistance R_in(y) = <strong>${rVal.toFixed(2)} Ω</strong>${isMatch ? ' &nbsp;|&nbsp; <strong style="color:#14804A;">Matched to Z_c = 68.27 Ω</strong>' : ''}`;

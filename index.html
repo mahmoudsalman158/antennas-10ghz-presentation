@@ -97,8 +97,15 @@
         <div class="stage-3d anim">
           <div class="canvas-wrap">
             <span class="spec-tag">RT/duroid 5880 · 4-Bolt SMA</span>
+            <div class="view-tabs on-dark" data-pane-group="s3">
+              <button class="view-tab-btn active" data-pane-target="s3-3d">3D Hardware</button>
+              <button class="view-tab-btn" data-pane-target="s3-fig">Fig. 1 Schematic</button>
+            </div>
             <canvas id="lab-1438-3d"></canvas>
             <canvas id="actor-s3" class="stick-actor-overlay"></canvas>
+            <div id="s3-fig" class="diagram-overlay">
+              <img src="./diagrams/diag_14_38_probe.png" alt="Coaxial Probe Equivalent Inductance Diagram" />
+            </div>
           </div>
           <div class="stage-controls">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -126,7 +133,10 @@
           <div class="math-card compact anim" id="lab-1438-eq"></div>
           <div class="card accent-copper anim" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
             <div>
-              <div class="card-label copper">Physical Mechanism (10 GHz)</div>
+              <div class="card-label copper">Given Parameters &amp; Mechanism (10 GHz)</div>
+              <div style="font-size:15.5px; font-weight:700; color:#1D5BFF; background:#ECF3FF; border:1px solid #BFDBFE; border-radius:9px; padding:8px 13px; margin-bottom:12px;">
+                f = 10 GHz &nbsp;|&nbsp; d = 0.1 cm &nbsp;|&nbsp; h = 0.1575 cm &nbsp;|&nbsp; εᵣ = 2.2
+              </div>
               <ul class="en-list">
                 <li>Inner coax pin (d = 0.1 cm) penetrates substrate height h = 0.1575 cm to feed the copper patch.</li>
                 <li>RF current excites concentric magnetic flux rings, creating series inductive reactance X_f.</li>
@@ -275,12 +285,21 @@
         <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Microstrip Inset Feed</span>
         <span class="freq-pill">L = 0.9068 cm · R_in(0) = 152.44 Ω</span>
       </div>
-      <h2 class="slide-title anim">Inset Feed Principle: Input Resistance Along Patch Length</h2>
+      <h2 class="slide-title anim">Inset Feed Principle: Input Resistance and Patch Cutout</h2>
       <div class="slide-body grid-2">
         <div class="stage-light anim">
-          <canvas id="lab-s7-canvas" style="flex:1; cursor:crosshair;"></canvas>
+          <div style="position:relative; flex:1; min-height:0; display:flex;">
+            <div class="view-tabs on-light" data-pane-group="s7">
+              <button class="view-tab-btn active" data-pane-target="s7-live">Curve + Cutout</button>
+              <button class="view-tab-btn" data-pane-target="s7-fig">Fig. 3 Blueprint</button>
+            </div>
+            <canvas id="lab-s7-canvas" style="flex:1; cursor:crosshair;"></canvas>
+            <div id="s7-fig" class="diagram-overlay">
+              <img src="./diagrams/diag_14_14_inset.png" alt="Inset Feed Matching Profile and Carved Patch" />
+            </div>
+          </div>
           <div id="lab-s7-readout" class="stage-controls light-bar" style="text-align:center; font-size:19px;">
-            Position y = <strong>0.0000 cm</strong> &nbsp;|&nbsp; Input Resistance R_in(y) = <strong>152.44 Ω</strong>
+            Position y = <strong>0.2418 cm</strong> &nbsp;|&nbsp; Input Resistance R_in(y) = <strong>68.27 Ω</strong> &nbsp;|&nbsp; <strong style="color:#14804A;">Matched to Z_c = 68.27 Ω</strong>
           </div>
         </div>
 
@@ -323,7 +342,14 @@
         <div class="stage-3d anim" style="flex:1;">
           <div class="canvas-wrap">
             <span class="spec-tag">Air (ε = 1.0) · RT/duroid 5880 (εᵣ = 2.2)</span>
+            <div class="view-tabs on-dark" data-pane-group="s8">
+              <button class="view-tab-btn active" data-pane-target="s8-3d">3D Fields</button>
+              <button class="view-tab-btn" data-pane-target="s8-fig">Fig. 2 Schematic</button>
+            </div>
             <canvas id="lab-s8-3d"></canvas>
+            <div id="s8-fig" class="diagram-overlay">
+              <img src="./diagrams/diag_14_14_fringing.png" alt="Microstrip Fringing Fields Schematic" />
+            </div>
           </div>
           <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:18px;">
             <div id="lab-s8-hint" style="font-size:17px; color:#E2E8F0; flex:1;">
@@ -418,25 +444,31 @@
           $$\frac{\pi}{L}\,y_0 = \cos^{-1}(0.6692) = 48.0^\circ = \mathbf{0.8377\text{ rad}}$$
         </div>
 
-        <div class="card anim" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-size:22px; font-weight:700; color:#0E1C36;">Angle Unit Basis Inside (L / π) Formula:</div>
-            <div style="display:flex; gap:12px;">
-              <button id="btn-mode-deg" class="btn btn-outline">Degrees (48.0°)</button>
-              <button id="btn-mode-rad" class="btn btn-outline active-tab">Radians (0.8377 rad)</button>
-            </div>
+        <div class="grid-2 anim" style="flex:1;">
+          <div class="diagram-card-wrap">
+            <img src="./diagrams/diag_14_14_inset.png" alt="Inset Depth Geometry Fig. 3" />
           </div>
 
-          <div class="math-card" id="degrad-eq" style="margin:16px 0;"></div>
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div style="font-size:19px; font-weight:700; color:#0E1C36;">Angle Unit Basis:</div>
+              <div style="display:flex; gap:8px;">
+                <button id="btn-mode-deg" class="btn btn-outline" style="padding:8px 14px; font-size:15px;">Degrees (48.0°)</button>
+                <button id="btn-mode-rad" class="btn btn-outline active-tab" style="padding:8px 14px; font-size:15px;">Radians (0.8377 rad)</button>
+              </div>
+            </div>
 
-          <div>
-            <div style="font-size:16px; font-weight:700; color:#475569; margin-bottom:8px;">
-              Scale Relative to Full Patch Length (L = 0.9068 cm = 100%)
+            <div class="math-card compact" id="degrad-eq" style="margin:12px 0;"></div>
+
+            <div>
+              <div style="font-size:15px; font-weight:700; color:#475569; margin-bottom:8px;">
+                Scale Relative to Patch Length (L = 0.9068 cm = 100%)
+              </div>
+              <div style="width:100%; height:28px; border-radius:8px; background:#E7E2D7; overflow:hidden;">
+                <div id="degrad-bar" style="height:100%; width:26.7%; background:#14804A; transition:all 0.4s var(--ease-expo);"></div>
+              </div>
+              <div id="degrad-verdict" style="font-size:17.5px; font-weight:700; margin-top:14px; text-align:center;"></div>
             </div>
-            <div style="width:100%; height:32px; border-radius:8px; background:#E7E2D7; overflow:hidden;">
-              <div id="degrad-bar" style="height:100%; width:26.7%; background:#14804A; transition:all 0.4s var(--ease-expo);"></div>
-            </div>
-            <div id="degrad-verdict" style="font-size:21px; font-weight:700; margin-top:16px; text-align:center;"></div>
           </div>
         </div>
       </div>
@@ -455,8 +487,28 @@
         <div class="stage-3d anim" style="flex:1;">
           <div class="canvas-wrap">
             <span class="spec-tag">Edge-Launch SMA · Z_c = 68.27 Ω</span>
+            <div class="view-tabs on-dark" data-pane-group="s12">
+              <button class="view-tab-btn active" data-pane-target="s12-3d">3D Hardware</button>
+              <button class="view-tab-btn" data-pane-target="s12-cmp">Before vs. After</button>
+            </div>
             <canvas id="lab-s12-3d"></canvas>
             <canvas id="actor-s12" class="stick-actor-overlay"></canvas>
+            <div id="s12-cmp" class="diagram-overlay" style="padding:26px;">
+              <div class="grid-2-eq" style="width:100%; height:100%; max-height:360px;">
+                <div class="card accent-red tint-red" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:14px;">
+                  <div class="card-label red" style="margin:0;">Before Inset  |  Edge Feed (y = 0)</div>
+                  <div style="font-size:44px; font-weight:700; color:#0E1C36;">152.44 Ω ≠ 68.27 Ω</div>
+                  <div style="font-size:24px; font-weight:700; color:#C83228;">|Γ| = 0.38 &nbsp;|&nbsp; VSWR = 2.23</div>
+                  <p style="font-size:18px; color:#384963; max-width:520px;">14.5% of incident power reflects back to the source unless an external quarter-wave transformer is added.</p>
+                </div>
+                <div class="card accent-green tint-green" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:14px;">
+                  <div class="card-label green" style="margin:0;">After Inset  |  Carved y₀ = 0.2418 cm</div>
+                  <div style="font-size:44px; font-weight:700; color:#14804A;">68.27 Ω = 68.27 Ω</div>
+                  <div style="font-size:24px; font-weight:700; color:#14804A;">|Γ| = 0.00 &nbsp;|&nbsp; VSWR = 1.00</div>
+                  <p style="font-size:18px; color:#384963; max-width:520px;">Complete planar impedance match achieved directly inside the copper patch with zero external components.</p>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="stage-controls" style="display:flex; flex-direction:column; gap:10px;">
             <div class="control-row" style="margin:0;">
@@ -494,23 +546,31 @@
           $$\lambda = \frac{c}{f} = 3.0\text{ cm}, \qquad D_c(\text{dB}) = 15 + 5 = \mathbf{20\text{ dB}} \;\;\Longrightarrow\;\; D_c = 10^{20/10} = \mathbf{100}$$
         </div>
 
-        <div class="grid-2-eq anim" style="flex:1;">
-          <div class="card" style="display:flex; flex-direction:column; justify-content:center; gap:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-              <div style="font-size:20px; font-weight:700; color:#0E1C36;">Directivity Scale:</div>
-              <div style="display:flex; gap:10px;">
-                <button id="btn-gain-15" class="btn btn-outline" style="padding:8px 14px; font-size:15px;">Reference (15 dB)</button>
-                <button id="btn-gain-20" class="btn btn-outline active-tab" style="padding:8px 14px; font-size:15px;">Target (+5 dB = 20 dB)</button>
+        <div class="grid-2 anim" style="flex:1;">
+          <div class="stage-light" style="padding:14px;">
+            <div style="position:relative; flex:1; min-height:0; display:flex; align-items:center; justify-content:center;">
+              <div class="view-tabs on-light" data-pane-group="s13" style="top:4px; right:4px;">
+                <button class="view-tab-btn active" data-pane-target="s13-fig">Fig. 4 Phase Error</button>
+                <button class="view-tab-btn" data-pane-target="s13-scale">dB Scale</button>
+              </div>
+              <img id="s13-fig-img" src="./diagrams/diag_13_27_phase.png" alt="Conical Horn Phase-Error Trade-Off Fig. 4" style="max-width:100%; max-height:100%; object-fit:contain;" />
+              <div id="s13-scale" class="diagram-overlay" style="background:#FFFFFF; flex-direction:column; justify-content:center; gap:20px; padding:58px 26px 22px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:10px; flex-wrap:wrap;">
+                  <div style="font-size:20px; font-weight:700; color:#0E1C36;">Directivity Scale:</div>
+                  <div style="display:flex; gap:10px;">
+                    <button id="btn-gain-15" class="btn btn-outline" style="padding:8px 14px; font-size:15px;">Reference (15 dB)</button>
+                    <button id="btn-gain-20" class="btn btn-outline active-tab" style="padding:8px 14px; font-size:15px;">Target (+5 dB = 20 dB)</button>
+                  </div>
+                </div>
+                <div style="width:100%; height:40px; border-radius:10px; background:#E7E2D7; overflow:hidden;">
+                  <div id="gain-linear-bar" style="height:100%; width:100%; background:linear-gradient(90deg, #1D5BFF, #14804A); transition:width 0.5s var(--ease-expo);"></div>
+                </div>
+                <div id="gain-linear-val" style="font-size:22px; font-weight:700; color:#0E1C36; text-align:center;"></div>
+                <p style="font-size:17.5px; color:#475569; text-align:center;">
+                  A 5 dB gain increase multiplies linear directivity by 3.16× (from 31.6 to 100). Always substitute linear D_c = 100 into aperture equations.
+                </p>
               </div>
             </div>
-
-            <div style="width:100%; height:40px; border-radius:10px; background:#E7E2D7; overflow:hidden;">
-              <div id="gain-linear-bar" style="height:100%; width:100%; background:linear-gradient(90deg, #1D5BFF, #14804A); transition:width 0.5s var(--ease-expo);"></div>
-            </div>
-            <div id="gain-linear-val" style="font-size:22px; font-weight:700; color:#0E1C36; text-align:center;"></div>
-            <p style="font-size:17.5px; color:#475569; text-align:center;">
-              A 5 dB gain increase multiplies linear directivity by 3.16× (from 31.6 to 100). Always substitute linear D_c = 100 into aperture equations.
-            </p>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:18px;">
@@ -619,8 +679,15 @@
         <div class="stage-3d anim">
           <div class="canvas-wrap">
             <span class="spec-tag">X-Band Conical Horn · dₘ = 13.22 cm · l = 19.41 cm</span>
+            <div class="view-tabs on-dark" data-pane-group="s16">
+              <button class="view-tab-btn active" data-pane-target="s16-3d">3D Horn</button>
+              <button class="view-tab-btn" data-pane-target="s16-fig">Fig. 5 CAD</button>
+            </div>
             <canvas id="lab-s16-3d"></canvas>
             <canvas id="actor-s16" class="stick-actor-overlay"></canvas>
+            <div id="s16-fig" class="diagram-overlay">
+              <img src="./diagrams/diag_13_27_cad.png" alt="Optimum Conical Horn CAD Geometry Fig. 5" />
+            </div>
           </div>
           <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:14px;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -664,14 +731,26 @@
         <span class="kicker"><span class="dot"></span><strong>Engineering Synthesis</strong> &nbsp;|&nbsp; 10 GHz Comparison</span>
         <span class="freq-pill">10 GHz Summary</span>
       </div>
-      <h2 class="slide-title anim">Complete 10 GHz Comparison: Patch vs. Conical Horn</h2>
-      <div class="slide-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 class="slide-title anim" style="margin:0;">Complete 10 GHz Comparison: Patch vs. Conical Horn</h2>
+        <div class="view-tabs anim" data-pane-group="s17">
+          <button class="view-tab-btn active" data-pane-target="s17-cards">Comparison Cards</button>
+          <button class="view-tab-btn" data-pane-target="s17-fig">Synthesis Chart</button>
+        </div>
+      </div>
+      <div class="slide-body" style="position:relative;">
+        <div id="s17-fig" class="diagram-overlay" style="border-radius:16px; border:1.5px solid #D7D0C2;">
+          <img src="./diagrams/diag_comparison_10ghz.png" alt="10 GHz Antenna Solutions Synthesis Chart" />
+        </div>
         <div class="grid-3 anim" style="flex:1;">
           <div class="card hoverable accent-copper" data-syn="p1" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between;">
             <div>
-              <div class="card-label copper">Problem 14.38</div>
-              <div style="font-size:24px; font-weight:700; color:#0E1C36;">Coaxial Probe Feed</div>
-              <div style="font-size:40px; font-weight:700; color:#C26D2D; margin:18px 0;">+j39.15 Ω</div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-label copper" style="margin:0;">Problem 14.38</div>
+                <svg width="72" height="28" viewBox="0 0 80 30" fill="none"><path d="M4 20 H18 C18 6 32 6 32 20 C32 6 46 6 46 20 C46 6 60 6 60 20 H76" stroke="#C26D2D" stroke-width="3.6" stroke-linecap="round"/></svg>
+              </div>
+              <div style="font-size:24px; font-weight:700; color:#0E1C36; margin-top:6px;">Coaxial Probe Feed</div>
+              <div style="font-size:40px; font-weight:700; color:#C26D2D; margin:14px 0;">+j39.15 Ω</div>
             </div>
             <ul class="en-list" style="font-size:18px;">
               <li>Quantifies vertical pin parasitic inductance.</li>
@@ -682,9 +761,12 @@
 
           <div class="card hoverable accent-blue" data-syn="p2" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between;">
             <div>
-              <div class="card-label blue">Problem 14.14</div>
-              <div style="font-size:24px; font-weight:700; color:#0E1C36;">Inset Feed Matching</div>
-              <div style="font-size:40px; font-weight:700; color:#14804A; margin:18px 0;">y₀ = 0.2418 cm</div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-label blue" style="margin:0;">Problem 14.14</div>
+                <svg width="72" height="34" viewBox="0 0 80 38" fill="none"><rect x="24" y="4" width="50" height="30" rx="2" fill="#C26D2D"/><rect x="22" y="13" width="20" height="12" fill="#FFFFFF"/><rect x="4" y="16" width="38" height="6" fill="#1D5BFF"/></svg>
+              </div>
+              <div style="font-size:24px; font-weight:700; color:#0E1C36; margin-top:6px;">Inset Feed Matching</div>
+              <div style="font-size:40px; font-weight:700; color:#14804A; margin:14px 0;">y₀ = 0.2418 cm</div>
             </div>
             <ul class="en-list" style="font-size:18px;">
               <li>Complete impedance match (VSWR = 1.00).</li>
@@ -695,9 +777,12 @@
 
           <div class="card hoverable accent-green" data-syn="p3" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between;">
             <div>
-              <div class="card-label green">Problem 13.27</div>
-              <div style="font-size:24px; font-weight:700; color:#0E1C36;">Optimum Conical Horn</div>
-              <div style="font-size:40px; font-weight:700; color:#0E1C36; margin:18px 0;">2ψc = 39.81°</div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="card-label green" style="margin:0;">Problem 13.27</div>
+                <svg width="72" height="34" viewBox="0 0 80 38" fill="none"><polygon points="10,13 70,3 70,35 10,25" fill="#ECFDF5" stroke="#14804A" stroke-width="2.6" stroke-linejoin="round"/></svg>
+              </div>
+              <div style="font-size:24px; font-weight:700; color:#0E1C36; margin-top:6px;">Optimum Conical Horn</div>
+              <div style="font-size:40px; font-weight:700; color:#0E1C36; margin:14px 0;">2ψc = 39.81°</div>
             </div>
             <ul class="en-list" style="font-size:18px;">
               <li>High directivity: 20 dB (100× linear).</li>
