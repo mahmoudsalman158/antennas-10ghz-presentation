@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { createThreeScenes } from './threeScenes.js';
 import { StickmanTransitionDirector, initBonusFinale } from './stickmanTransitions.js';
 import { initInteractiveControls } from './interactiveControls.js';
-import { initStickman3DActors } from './stickman3DActors.js';
+import { initStickman3DActors, initTeamRosterStickman } from './stickman3DActors.js';
 import { initRFChallengeGame } from './rfChallengeGame.js';
 import { soundFX } from './soundEngine.js';
 
@@ -47,7 +47,7 @@ function updateChrome(idx) {
 function goTo(targetIdx) {
   if (targetIdx < 0 || targetIdx >= total || targetIdx === current || director.busy) return;
   const vid = document.getElementById('intro-video');
-  if (current === 1 && vid && !vid.paused) vid.pause();
+  if (current === 2 && vid && !vid.paused) vid.pause();
 
   const dir = targetIdx > current ? 1 : -1;
   const transIdx = dir > 0 ? current : targetIdx;
@@ -58,6 +58,7 @@ function goTo(targetIdx) {
   soundFX.play(dir > 0 && targetIdx % 2 === 1 ? 'paper' : 'air');
   director.run(fromEl, toEl, transIdx, dir, () => {
     animateSlideEntrance(toEl);
+    if (current === 1 && teamRosterCtrl) teamRosterCtrl.onEnter();
   });
 }
 
@@ -122,6 +123,7 @@ renderMathInElement(document.body, {
 
 const threeCtrl = createThreeScenes(getActiveSlideIndex);
 const stickActors = initStickman3DActors(getActiveSlideIndex);
+const teamRosterCtrl = initTeamRosterStickman(getActiveSlideIndex);
 initInteractiveControls(threeCtrl, getActiveSlideIndex, stickActors);
 initRFChallengeGame(getActiveSlideIndex, goTo);
 initBonusFinale(getActiveSlideIndex);

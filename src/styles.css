@@ -432,6 +432,85 @@ html, body {
   max-height: 100%;
   object-fit: contain;
 }
+
+/* Slide 2: Presented By (8 Students + Stickman Choreography Stage) */
+.team-roster-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 18px 34px;
+  flex: 1;
+  min-height: 0;
+}
+.team-row-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--rule);
+  border-right: 6px solid var(--navy);
+  border-radius: 14px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow: 0 6px 18px rgba(14, 28, 54, 0.045);
+  transition: transform 0.24s var(--ease-expo), border-color 0.2s ease, box-shadow 0.24s ease;
+  cursor: default;
+}
+.team-row-card.copper { border-right-color: var(--copper); }
+.team-row-card.blue   { border-right-color: var(--blue); }
+.team-row-card.green  { border-right-color: var(--emerald); }
+.team-row-card:hover,
+.team-row-card.spotlit {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(29, 91, 255, 0.11);
+  border-color: var(--blue);
+}
+.team-idx {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #94A3B8;
+  min-width: 34px;
+  direction: ltr;
+  text-align: center;
+}
+.team-sep {
+  width: 2px;
+  height: 34px;
+  background: var(--rule-soft);
+  flex-shrink: 0;
+}
+.team-fullname {
+  font-family: 'Alexandria', 'Cairo', sans-serif;
+  font-size: 29px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.team-stage-strip {
+  position: relative;
+  height: 164px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+#team-stick-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.team-sup-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  font-size: 18px;
+  color: var(--slate);
+}
+.team-sup-row strong { color: var(--navy); }
 .stage-3d .spec-tag {
   position: absolute;
   top: 13px; left: 15px;

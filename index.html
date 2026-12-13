@@ -32,17 +32,17 @@
         </p>
 
         <div class="grid-3 anim" style="max-width:1020px; margin-bottom:38px;">
-          <div class="card hoverable navy-panel accent-copper" style="cursor:pointer;" onclick="window.DeckGo(2)">
+          <div class="card hoverable navy-panel accent-copper" style="cursor:pointer;" onclick="window.DeckGo(3)">
             <div class="card-label gold">Problem 14.38</div>
             <div style="font-size:20px; font-weight:700; color:#FFFFFF;">Coaxial Probe Feed</div>
             <div style="font-size:28px; font-weight:700; color:#F0C475; margin-top:8px;">X_f = +j39.15 Ω</div>
           </div>
-          <div class="card hoverable navy-panel accent-blue" style="cursor:pointer;" onclick="window.DeckGo(6)">
+          <div class="card hoverable navy-panel accent-blue" style="cursor:pointer;" onclick="window.DeckGo(7)">
             <div class="card-label" style="color:#93C5FD;">Problem 14.14</div>
             <div style="font-size:20px; font-weight:700; color:#FFFFFF;">Inset Feed Matching</div>
             <div style="font-size:28px; font-weight:700; color:#4ADE80; margin-top:8px;">y₀ = 0.2418 cm</div>
           </div>
-          <div class="card hoverable navy-panel accent-green" style="cursor:pointer;" onclick="window.DeckGo(12)">
+          <div class="card hoverable navy-panel accent-green" style="cursor:pointer;" onclick="window.DeckGo(13)">
             <div class="card-label" style="color:#86EFAC;">Problem 13.27</div>
             <div style="font-size:20px; font-weight:700; color:#FFFFFF;">Optimum Conical Horn</div>
             <div style="font-size:28px; font-weight:700; color:#FFFFFF; margin-top:8px;">2ψc = 39.81°</div>
@@ -56,7 +56,74 @@
     </section>
 
     <!-- ====================================================================
-         SLIDE 2: EMBEDDED VIDEO STAGE (Stickman vs. Maths EP01)
+         SLIDE 2: PRESENTED BY (8 STUDENTS + ARTICULATED STICKMAN CHOREOGRAPHY)
+         ==================================================================== -->
+    <section class="slide" id="slide-team-roster">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Microstrip &amp; Horn Antennas</strong> &nbsp;|&nbsp; Balanis Chapters 13 &amp; 14</span>
+        <span class="freq-pill">10 GHz  |  λ₀ = 3.0 cm</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px;">
+        <div>
+          <h2 class="slide-title anim" style="margin:0;">Presented By</h2>
+          <div style="width:68px; height:4.5px; background:#C26D2D; border-radius:2px; margin-top:8px;"></div>
+        </div>
+        <div class="anim" style="font-size:17px; font-weight:600; color:#66758F;">
+          Department of Electronics &amp; Communications Engineering
+        </div>
+      </div>
+
+      <div class="slide-body" style="gap:14px;">
+        <div class="team-roster-grid" dir="rtl">
+          <div class="team-row-card blue" data-team-idx="0">
+            <span class="team-idx">01</span><span class="team-sep"></span>
+            <span class="team-fullname">محمود محمد احمد عبد ربه سليمان</span>
+          </div>
+          <div class="team-row-card blue" data-team-idx="4">
+            <span class="team-idx">05</span><span class="team-sep"></span>
+            <span class="team-fullname">محمود أشرف السيد عبداللطيف</span>
+          </div>
+
+          <div class="team-row-card copper" data-team-idx="1">
+            <span class="team-idx">02</span><span class="team-sep"></span>
+            <span class="team-fullname">رقيه وسام محمد علي</span>
+          </div>
+          <div class="team-row-card green" data-team-idx="5">
+            <span class="team-idx">06</span><span class="team-sep"></span>
+            <span class="team-fullname">شهد احمد جوده محمد</span>
+          </div>
+
+          <div class="team-row-card copper" data-team-idx="2">
+            <span class="team-idx">03</span><span class="team-sep"></span>
+            <span class="team-fullname">عمار ياسر السيد عبدالله</span>
+          </div>
+          <div class="team-row-card green" data-team-idx="6">
+            <span class="team-idx">07</span><span class="team-sep"></span>
+            <span class="team-fullname">شامل محمد علي شاهين</span>
+          </div>
+
+          <div class="team-row-card blue" data-team-idx="3">
+            <span class="team-idx">04</span><span class="team-sep"></span>
+            <span class="team-fullname">مروان اشرف جوده ابراهيم</span>
+          </div>
+          <div class="team-row-card green" data-team-idx="7">
+            <span class="team-idx">08</span><span class="team-sep"></span>
+            <span class="team-fullname">محمد اشرف محمد امبابي</span>
+          </div>
+        </div>
+
+        <div class="team-stage-strip">
+          <canvas id="team-stick-canvas"></canvas>
+          <div class="team-sup-row">
+            <span><strong>Supervised by:</strong> Dr. Esraa</span>
+            <span style="color:#66758F;">Problems 14.38, 14.14 &amp; 13.27</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 3: EMBEDDED VIDEO STAGE (Stickman vs. Maths EP01)
          ==================================================================== -->
     <section class="slide">
       <div class="slide-top">
@@ -944,7 +1011,7 @@
       <span class="nav-meta">Antenna Engineering  |  C. A. Balanis, Chapters 13 &amp; 14</span>
       <div id="progress-track"><div id="progress-fill"></div></div>
       <div class="nav-btns">
-        <span id="slide-counter" class="nav-meta" style="margin-right:10px;">01 / 19</span>
+        <span id="slide-counter" class="nav-meta" style="margin-right:10px;">01 / 20</span>
         <button class="nav-icon-btn" id="btn-prev" title="Previous">&#8249;</button>
         <button class="nav-icon-btn" id="btn-next" title="Next">&#8250;</button>
         <button class="nav-icon-btn" id="btn-sound" title="Sound (M)" aria-label="Toggle Sound">

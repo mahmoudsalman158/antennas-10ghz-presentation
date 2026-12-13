@@ -164,7 +164,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
 
     const draw = () => {
       requestAnimationFrame(draw);
-      if (getActiveSlideIndex() !== 6) return;
+      if (getActiveSlideIndex() !== 7) return;
       waveT += 0.08;
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c7.width, c7.height);
 
@@ -458,7 +458,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
 
     const draw = () => {
       requestAnimationFrame(draw);
-      if (getActiveSlideIndex() !== 13) return;
+      if (getActiveSlideIndex() !== 14) return;
       t += 0.055;
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c14.width, c14.height);
       const dm = 13.22, lam = 3.0;

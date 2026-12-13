@@ -211,7 +211,7 @@ export function initRFChallengeGame(getActiveSlideIndex, goToSlide) {
       soundFX.play('click');
       const count = state.solved.filter(Boolean).length;
       if (count === 3 || state.round === 2) {
-        goToSlide(18); // Proceed smoothly to Slide 19 Bonus Finale
+        goToSlide(19); // Proceed smoothly to Slide 20 Bonus Finale
       } else {
         setRound(state.round + 1);
       }
@@ -541,7 +541,7 @@ export function initRFChallengeGame(getActiveSlideIndex, goToSlide) {
     requestAnimationFrame(loop);
     const dt = clamp((now - lastNow) / 1000, 0.004, 0.1);
     lastNow = now;
-    if (getActiveSlideIndex() !== 17) return; // Slide 18 (index 17)
+    if (getActiveSlideIndex() !== 18) return; // Slide 19 (index 18)
 
     state.t += dt;
     state.stickPhase += dt * 8.5;

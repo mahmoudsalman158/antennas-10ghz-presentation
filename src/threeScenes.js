@@ -599,7 +599,7 @@ export function createThreeScenes(getActiveSlideIndex) {
 
     const tick = () => {
       requestAnimationFrame(tick);
-      if (getActiveSlideIndex() !== 2) return;
+      if (getActiveSlideIndex() !== 3) return;
       t += 0.022;
       const hScale = clamp(params.h / 0.1575, 0.55, 1.9);
       const dScale = clamp(params.d / 0.10, 0.45, 2.1);
@@ -726,7 +726,7 @@ export function createThreeScenes(getActiveSlideIndex) {
 
     const tick = () => {
       requestAnimationFrame(tick);
-      if (getActiveSlideIndex() !== 7) return;
+      if (getActiveSlideIndex() !== 8) return;
       t += 0.016;
       airArcs.forEach((m) => { m.material.opacity = focusMode === 'sub' ? 0.16 : 0.92; });
       subLines.forEach((m) => { m.material.opacity = focusMode === 'air' ? 0.16 : 0.92; });
@@ -824,7 +824,7 @@ export function createThreeScenes(getActiveSlideIndex) {
 
     const tick = () => {
       requestAnimationFrame(tick);
-      if (getActiveSlideIndex() !== 11) return;
+      if (getActiveSlideIndex() !== 12) return;
       t += 0.075;
 
       const L = 0.9068, R0 = 152.44, Zc = 68.27;
@@ -976,7 +976,7 @@ export function createThreeScenes(getActiveSlideIndex) {
 
     const tick = () => {
       requestAnimationFrame(tick);
-      if (getActiveSlideIndex() !== 15) return;
+      if (getActiveSlideIndex() !== 16) return;
       t += 0.014;
       if (rfMode === 'waves') {
         waves.forEach((w, i) => {

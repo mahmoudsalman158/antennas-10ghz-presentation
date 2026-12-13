@@ -10,6 +10,8 @@
  * ============================================================================
  */
 import { drawArticulatedStickman } from './stickmanTransitions.js';
+import { soundFX } from './soundEngine.js';
+import gsap from 'gsap';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -100,7 +102,7 @@ export function initStickman3DActors(getActiveSlideIndex) {
 
     const draw = () => {
       requestAnimationFrame(draw);
-      if (getActiveSlideIndex() !== 2) return;
+      if (getActiveSlideIndex() !== 3) return;
       st.phase += st.timer > 0 ? 0.22 : 0.055;
       if (st.timer > 0) {
         st.timer = Math.max(0, st.timer - 0.016);
@@ -222,7 +224,7 @@ export function initStickman3DActors(getActiveSlideIndex) {
 
     const draw = () => {
       requestAnimationFrame(draw);
-      if (getActiveSlideIndex() !== 11) return;
+      if (getActiveSlideIndex() !== 12) return;
       st.phase += st.timer > 0 ? 0.28 : 0.055;
       st.x += (st.targetX - st.x) * 0.14;
 
@@ -347,7 +349,7 @@ export function initStickman3DActors(getActiveSlideIndex) {
 
     const draw = () => {
       requestAnimationFrame(draw);
-      if (getActiveSlideIndex() !== 15) return;
+      if (getActiveSlideIndex() !== 16) return;
       st.phase += st.timer > 0 ? 0.25 : 0.055;
       st.leverAngle += (st.targetLever - st.leverAngle) * 0.16;
       st.x += (st.targetX - st.x) * 0.14;
@@ -437,4 +439,160 @@ export function initStickman3DActors(getActiveSlideIndex) {
   }
 
   return api;
+}
+
+/* ============================================================================
+   SLIDE 2 (idx 1): PRESENTED BY — ARTICULATED STICKMAN ENTRANCE & HOVER GUIDE
+   Runs cleanly across the lower runway revealing the 8 student cards in order
+   (01..08), bows politely to Dr. Esraa, and smoothly sprints to point at any
+   student's card when hovered!
+   ============================================================================ */
+export function initTeamRosterStickman(getActiveSlideIndex) {
+  const canvas = document.getElementById('team-stick-canvas');
+  const cards = Array.from(document.querySelectorAll('.team-row-card'));
+  if (!canvas || !cards.length) return { onEnter: () => {} };
+
+  // Sort cards cleanly by logical order 01..08 (data-team-idx 0..7)
+  const orderedCards = [...cards].sort(
+    (a, b) => parseInt(a.dataset.teamIdx, 10) - parseInt(b.dataset.teamIdx, 10)
+  );
+
+  canvas.width = 1768;
+  canvas.height = 164;
+  const ctx = canvas.getContext('2d');
+
+  const st = {
+    x: 1620,
+    targetX: 884,
+    facing: -1,
+    pose: 'idle',
+    emotion: 'happy',
+    phase: 0,
+    gloves: false,
+    introActive: false,
+    introElapsed: 0,
+    sparks: [],
+  };
+
+  const triggerEntrance = () => {
+    st.introActive = true;
+    st.introElapsed = 0;
+    st.x = 1660;
+    st.targetX = 1280;
+    st.facing = -1;
+    st.pose = 'run';
+    st.gloves = true;
+
+    gsap.killTweensOf(orderedCards);
+    gsap.fromTo(
+      orderedCards,
+      { opacity: 0.12, x: 20, scale: 0.985 },
+      {
+        opacity: 1,
+        x: 0,
+        scale: 1,
+        duration: 0.28,
+        stagger: 0.05,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        onStart: () => {
+          spawnParticles(st.sparks, 1320, 112, 10, '#1D5BFF', 3.6, 1.8);
+        },
+      }
+    );
+  };
+
+  // Interactive hover spotlight: Stickman sprints smoothly under whichever column is hovered!
+  orderedCards.forEach((card) => {
+    const idx = parseInt(card.dataset.teamIdx, 10);
+    card.addEventListener('mouseenter', () => {
+      st.introActive = false;
+      const isRightCol = idx < 4; // RTL: 01..04 on right, 05..08 on left
+      st.targetX = isRightCol ? 1320 : 448;
+      st.pose = 'point';
+      st.emotion = 'happy';
+      st.gloves = true;
+      soundFX.play('tick', 0.7);
+      spawnParticles(st.sparks, st.targetX, 78, 6, idx < 4 ? '#1D5BFF' : '#14804A', 2.8, 1.5);
+    });
+    card.addEventListener('mouseleave', () => {
+      if (!st.introActive) {
+        st.targetX = 884;
+        st.pose = 'idle';
+        st.gloves = false;
+      }
+    });
+  });
+
+  let lastT = performance.now();
+  const loop = (now = performance.now()) => {
+    requestAnimationFrame(loop);
+    const dt = clamp((now - lastT) / 1000, 0.004, 0.08);
+    lastT = now;
+    if (getActiveSlideIndex() !== 1) return;
+
+    if (st.introActive) {
+      st.introElapsed += dt;
+      if (st.introElapsed < 0.42) {
+        // Right column (01..04) sweeps in
+        st.targetX = 1320;
+        st.pose = 'point';
+      } else if (st.introElapsed < 0.88) {
+        // Sprint to left column (05..08) as they sweep in
+        st.targetX = 448;
+        st.pose = 'point';
+      } else if (st.introElapsed < 1.38) {
+        // Return center & politely bow to Dr. Esraa!
+        st.targetX = 884;
+        st.pose = 'bow';
+      } else if (st.introElapsed < 1.95) {
+        st.pose = 'celebrate';
+        st.gloves = false;
+      } else {
+        st.introActive = false;
+        st.pose = 'idle';
+        st.gloves = false;
+      }
+    }
+
+    const dx = st.targetX - st.x;
+    const isMoving = Math.abs(dx) > 10;
+    if (isMoving) {
+      st.x += dx * Math.min(1, dt * 8.5);
+      st.facing = dx > 0 ? 1 : -1;
+      st.phase += dt * 15;
+    } else {
+      st.phase += dt * 4.5;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle thin drafting runway baseline with generous headroom for Stickman head + raised hands
+    const floorY = 136;
+    ctx.strokeStyle = 'rgba(20, 27, 41, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(40, floorY + 2);
+    ctx.lineTo(1728, floorY + 2);
+    ctx.stroke();
+
+    drawArticulatedStickman(ctx, {
+      x: st.x,
+      y: floorY,
+      scale: 0.55,
+      facing: st.facing,
+      pose: isMoving ? 'run' : st.pose,
+      phase: st.phase,
+      ink: '#0E1C36',
+      accent: '#1D5BFF',
+      headFill: '#FFFFFF',
+      emotion: st.emotion,
+      gloves: st.gloves,
+    });
+
+    stepAndDrawParticles(ctx, st.sparks, 0.16);
+  };
+  loop();
+
+  return { onEnter: triggerEntrance };
 }
