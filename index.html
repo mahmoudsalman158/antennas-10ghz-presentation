@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microstrip &amp; Horn Antennas | 10 GHz Interactive 3D Presentation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E1C36'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2360A5FA' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23E2984B'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="deck-viewport">
+  <div id="deck-stage" class="on-navy">
+
+    <!-- ====================================================================
+         SLIDE 1: HERO OCEANIC NAVY COVER WITH REAL THREE.JS 3D RADIATION SHELL
+         ==================================================================== -->
+    <section class="slide hero-navy active">
+      <canvas id="s1-three-bg"></canvas>
+      <div class="slide-top" style="z-index:5;">
+        <span class="kicker"><span class="dot"></span><strong>Balanis Antenna Theory</strong> &nbsp;|&nbsp; Chapters 13 &amp; 14</span>
+        <span class="freq-pill">10 GHz  |  λ₀ = 3.0 cm</span>
+      </div>
+
+      <div style="position:relative; z-index:5; flex:1; display:flex; flex-direction:column; justify-content:center; max-width:1100px;">
+        <div class="anim" style="font-size:15px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#F0C475; margin-bottom:18px;">
+          Department of Electronics &amp; Communications Engineering
+        </div>
+        <h1 class="anim" style="font-size:94px; font-weight:700; line-height:1.02; letter-spacing:-0.03em; color:#FFFFFF; margin-bottom:22px;">
+          Microstrip &amp;<br/><span style="color:#60A5FA;">Horn Antennas</span>
+        </h1>
+        <p class="anim" style="font-size:24px; color:#CBD5E1; line-height:1.52; max-width:860px; margin-bottom:44px;">
+          Interactive 3D analytical study at 10 GHz covering probe feed inductance, planar inset impedance matching, and optimum conical horn synthesis.
+        </p>
+
+        <div class="grid-3 anim" style="max-width:1020px; margin-bottom:38px;">
+          <div class="card hoverable navy-panel accent-copper" style="cursor:pointer;" onclick="window.DeckGo(2)">
+            <div class="card-label gold">Problem 14.38</div>
+            <div style="font-size:20px; font-weight:700; color:#FFFFFF;">Coaxial Probe Feed</div>
+            <div style="font-size:28px; font-weight:700; color:#F0C475; margin-top:8px;">X_f = +j39.15 Ω</div>
+          </div>
+          <div class="card hoverable navy-panel accent-blue" style="cursor:pointer;" onclick="window.DeckGo(6)">
+            <div class="card-label" style="color:#93C5FD;">Problem 14.14</div>
+            <div style="font-size:20px; font-weight:700; color:#FFFFFF;">Inset Feed Matching</div>
+            <div style="font-size:28px; font-weight:700; color:#4ADE80; margin-top:8px;">y₀ = 0.2418 cm</div>
+          </div>
+          <div class="card hoverable navy-panel accent-green" style="cursor:pointer;" onclick="window.DeckGo(12)">
+            <div class="card-label" style="color:#86EFAC;">Problem 13.27</div>
+            <div style="font-size:20px; font-weight:700; color:#FFFFFF;">Optimum Conical Horn</div>
+            <div style="font-size:28px; font-weight:700; color:#FFFFFF; margin-top:8px;">2ψc = 39.81°</div>
+          </div>
+        </div>
+
+        <div class="anim" style="font-size:20px; font-weight:700; color:#E2E8F0;">
+          Supervised by: <span style="color:#F0C475;">Dr. Esraa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 2: EMBEDDED VIDEO STAGE (Stickman vs. Maths EP01)
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Visual Inspiration</strong> &nbsp;|&nbsp; Stickman vs. Maths</span>
+        <span class="freq-pill">HD 60 FPS</span>
+      </div>
+      <h2 class="slide-title anim">Opening Animation: Stickman vs. Maths</h2>
+      <div class="slide-body anim">
+        <div class="cinema-frame">
+          <video id="intro-video" controls preload="metadata" playsinline>
+            <source src="./media/stickman_vs_maths.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:17px; color:#66758F;">
+            Motion choreography reference inspiring the kinetic stickman transitions across our three 10 GHz problems.
+          </div>
+          <button class="btn btn-primary" onclick="const v=document.getElementById('intro-video'); v.requestFullscreen && v.requestFullscreen(); v.play();">
+            Play Fullscreen
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 3: 14.38 LIVE THREE.JS 3D COAXIAL PROBE MODEL
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.38</strong> &nbsp;|&nbsp; Coaxial Probe Feed</span>
+        <span class="freq-pill">Interactive 3D Model</span>
+      </div>
+      <h2 class="slide-title anim">
+        Why a 1 mm Copper Probe Behaves as a Series Inductor
+        <span class="slide-subtitle">Drag to rotate the 3D cross-section and adjust substrate height h or pin diameter d live</span>
+      </h2>
+      <div class="slide-body grid-2">
+        <div class="stage-3d anim">
+          <div class="canvas-wrap">
+            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT</span>
+            <canvas id="lab-1438-3d"></canvas>
+          </div>
+          <div class="stage-controls">
+            <div class="control-row">
+              <label>Substrate h:</label>
+              <input id="slider-h" class="slider" type="range" min="0.08" max="0.32" step="0.0025" value="0.1575" />
+              <span id="val-h" style="min-width:110px; text-align:right; font-weight:700; color:#F0C475;">0.1575 cm</span>
+            </div>
+            <div class="control-row">
+              <label>Pin Diameter d:</label>
+              <input id="slider-d" class="slider" type="range" min="0.04" max="0.22" step="0.005" value="0.100" />
+              <span id="val-d" style="min-width:110px; text-align:right; font-weight:700; color:#93C5FD;">0.100 cm</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="math-card compact anim" id="lab-1438-eq"></div>
+          <div class="card accent-copper anim" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-label copper">Physical Mechanism (10 GHz)</div>
+              <ul class="en-list">
+                <li>Inner coax pin (d = 0.1 cm) penetrates substrate height h = 0.1575 cm to feed the copper patch.</li>
+                <li>RF current excites concentric magnetic flux rings, creating series inductive reactance X_f.</li>
+                <li>Larger h lengthens the inductor (higher X_f); wider d relaxes flux density (lower X_f).</li>
+              </ul>
+            </div>
+            <div style="margin-top:14px;">
+              <button id="btn-1438-reset" class="btn btn-primary">Reset to Problem 14.38 Values (+j39.15 Ω)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 4: 14.38 FORMULA & ALGEBRAIC CANCELLATION
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.38</strong> &nbsp;|&nbsp; Analytical Formulation</span>
+        <span class="freq-pill">Balanis Chapter 14</span>
+      </div>
+      <h2 class="slide-title anim">Probe Reactance Equation and √εᵣ Cancellation</h2>
+      <div class="slide-body">
+        <div class="math-card anim">
+          <div class="card-label blue" style="text-align:left;">Master Probe Feed Reactance Law</div>
+          $$X_f = -\frac{\eta \, k \, h}{2\pi}\left[\ln\!\left(\frac{k d}{4}\right) + 0.5772\right]$$
+        </div>
+
+        <div class="grid-2-eq anim" id="cancel-stage">
+          <div class="card accent-blue" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-label blue">Step A | Expand η and k in Dielectric</div>
+              <div style="text-align:center; font-size:28px; margin:24px 0;">
+                $$\frac{\eta\,k\,h}{2\pi} = \frac{\eta_0}{\sqrt{\varepsilon_r}} \cdot \frac{2\pi\sqrt{\varepsilon_r}}{\lambda_0} \cdot \frac{h}{2\pi}$$
+              </div>
+              <div style="text-align:center; font-size:21px; color:#475569; margin-top:12px;">
+                <span class="cancel-term">√εᵣ (numerator and denominator)</span> &nbsp;|&nbsp; <span class="cancel-term">2π / 2π</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:center; margin-top:18px;">
+              <button id="btn-cancel-toggle" class="btn btn-primary">Cancel √εᵣ and 2π</button>
+            </div>
+          </div>
+
+          <div class="card accent-green" id="cancel-result-card" style="opacity:0.38; transition:opacity 0.4s ease; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-label green">Step B | Simplified Outer Factor</div>
+              <div class="math-card mint compact" style="margin-top:12px;">
+                $$X_f = -\frac{\eta_0 \, h}{\lambda_0}\left[\ln\!\left(\frac{k d}{4}\right) + 0.5772\right]$$
+              </div>
+            </div>
+            <ul class="en-list" style="margin-top:16px;">
+              <li>Outer scale depends only on η₀ = 120π, h, and λ₀.</li>
+              <li>Permittivity εᵣ = 2.2 acts inside the logarithm via k.</li>
+              <li>Constant 0.5772 is Euler's γ from Bessel near-field expansion.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 5: 14.38 FOUR-STEP NUMERICAL DERIVATION
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.38</strong> &nbsp;|&nbsp; Numerical Evaluation</span>
+        <span class="freq-pill">Click Steps to Reveal</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 class="slide-title anim" style="margin:0;">Four-Step Substitution at 10 GHz</h2>
+        <button id="btn-s5-next" class="btn btn-primary anim">Next Step</button>
+      </div>
+      <div class="slide-body" id="s5-steps" style="gap:16px;">
+        <div class="step-item revealed anim">
+          <div style="flex:1; font-size:24px;">
+            $$\mathbf{1)}\quad \lambda_0 = \frac{c}{f} = \frac{3\times 10^{10}\text{ cm/s}}{10\times 10^9\text{ Hz}} = \mathbf{3.0\text{ cm}}$$
+          </div>
+          <div style="width:410px; font-size:18px; color:#475569;">Using cm/s keeps all dimensions aligned directly in centimeters.</div>
+        </div>
+        <div class="step-item dimmed anim">
+          <div style="flex:1; font-size:24px;">
+            $$\mathbf{2)}\quad k = \frac{2\pi\sqrt{\varepsilon_r}}{\lambda_0} = \frac{2\pi\sqrt{2.2}}{3} = \mathbf{3.1065\text{ cm}^{-1}}$$
+          </div>
+          <div style="width:410px; font-size:18px; color:#475569;">Dielectric compresses wave phase by factor √2.2 = 1.4832.</div>
+        </div>
+        <div class="step-item dimmed anim">
+          <div style="flex:1; font-size:23px;">
+            $$\mathbf{3)}\quad \frac{\eta_0 h}{\lambda_0} = \frac{120\pi \times 0.1575}{3} = \mathbf{19.792\;\Omega}, \qquad \frac{kd}{4} = \mathbf{0.07766}$$
+          </div>
+          <div style="width:410px; font-size:18px; color:#475569;">Outer impedance scale and small-argument logarithm input.</div>
+        </div>
+        <div class="step-item dimmed anim">
+          <div style="flex:1; font-size:24px;">
+            $$\mathbf{4)}\quad \ln(0.07766) + 0.5772 = -2.5554 + 0.5772 = \mathbf{-1.9782}$$
+          </div>
+          <div style="width:410px; font-size:18px; color:#0E1C36; font-weight:700;">Since 0.07766 is below 1, the bracket remains negative.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 6: 14.38 SIGN VERIFICATION & PRACTICAL COMPENSATION
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.38</strong> &nbsp;|&nbsp; Result &amp; Compensation</span>
+        <span class="freq-pill">Sign Verification</span>
+      </div>
+      <h2 class="slide-title anim">Inductive Verification and Practical RF Compensation</h2>
+      <div class="slide-body">
+        <div class="math-card anim" id="sign-status-card" style="transition:all 0.3s ease;">
+          <div id="sign-eq-display"></div>
+          <div id="sign-desc-display" style="text-align:center; font-size:20px; font-weight:700; margin-top:12px;"></div>
+          <div style="margin-top:16px;">
+            <button id="btn-sign-toggle" class="btn btn-outline">Simulate Omitting Leading Minus Sign</button>
+          </div>
+        </div>
+
+        <div class="grid-2-eq anim">
+          <div class="card accent-copper">
+            <div class="card-label copper">Why +j39.15 Ω Matters at 10 GHz</div>
+            <ul class="en-list">
+              <li>Uncancelled probe inductance shifts the patch resonant frequency downward.</li>
+              <li>Thick high-frequency substrates make feed reactance a primary design parameter.</li>
+            </ul>
+          </div>
+          <div class="card accent-green">
+            <div class="card-label green">Practical Engineering Fixes</div>
+            <ul class="en-list">
+              <li>Add a series capacitor or concentric annular gap around the feed pin.</li>
+              <li>Trim patch length L slightly to generate canceling capacitive reactance (−j39.15 Ω).</li>
+              <li>All-planar alternative without vertical pins: Inset Feed (Problem 14.14).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 7: 14.14 STANDING WAVE & IMPEDANCE PROFILE
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Microstrip Inset Feed</span>
+        <span class="freq-pill">Hover Curve Live</span>
+      </div>
+      <h2 class="slide-title anim">Inset Feed Principle: Input Resistance Along Patch Length</h2>
+      <div class="slide-body grid-2">
+        <div class="stage-light anim">
+          <canvas id="lab-s7-canvas" style="flex:1; cursor:crosshair;"></canvas>
+          <div id="lab-s7-readout" class="stage-controls light-bar" style="text-align:center; font-size:19px;">
+            Hover horizontally across the curve to sample input resistance R_in(y).
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card accent-blue anim">
+            <div class="card-label blue">Given Parameters</div>
+            <ul class="en-list" style="color:#0E1C36; font-weight:600;">
+              <li>Edge resistance: R_in(0) = 152.44 Ω</li>
+              <li>Patch length: L = 0.9068 cm</li>
+              <li>Feed width: W₀ = 0.2984 cm</li>
+              <li>Substrate: h = 0.1575 cm, εᵣ = 2.2</li>
+            </ul>
+          </div>
+          <div class="card navy-panel accent-copper anim" style="flex:1;">
+            <div class="card-label gold">Matching Without External Circuits</div>
+            <ul class="en-list">
+              <li>Voltage peaks at the radiating edge (y = 0), yielding high resistance (152.44 Ω).</li>
+              <li>At patch center (y = L/2), voltage drops to zero and resistance vanishes.</li>
+              <li>Recessing the feed line by depth y₀ locates the exact match R_in(y₀) = Z_c.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 8: 14.14 LIVE THREE.JS 3D FRINGING ELECTRIC FIELDS MODEL
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Step 1</span>
+        <span class="freq-pill">Interactive 3D Fringing Fields</span>
+      </div>
+      <h2 class="slide-title anim">Wide-Line Check and Effective Dielectric Constant (ε_reff)</h2>
+      <div class="slide-body">
+        <div class="math-card compact anim">
+          $$\frac{W_0}{h} = \frac{0.2984}{0.1575} = 1.8946 > 1 \;\;\Longrightarrow\;\; \varepsilon_{reff} = \frac{\varepsilon_r + 1}{2} + \frac{\varepsilon_r - 1}{2}\!\left(1 + 12\,\frac{h}{W_0}\right)^{-1/2} = \mathbf{1.8216}$$
+        </div>
+
+        <div class="stage-3d anim" style="flex:1;">
+          <div class="canvas-wrap">
+            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT  |  AIR (AMBER) vs SUBSTRATE (BLUE)</span>
+            <canvas id="lab-s8-3d"></canvas>
+          </div>
+          <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:18px;">
+            <div id="lab-s8-hint" style="font-size:17px; color:#E2E8F0; flex:1;">
+              Combined air and substrate fields produce effective dielectric constant ε_reff = 1.8216 (strictly between 1.0 and 2.2).
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-outline active-tab" data-fringe="both" style="font-size:14.5px; padding:8px 14px;">Both</button>
+              <button class="btn btn-outline" data-fringe="air" style="font-size:14.5px; padding:8px 14px;">Air (ε = 1.0)</button>
+              <button class="btn btn-outline" data-fringe="sub" style="font-size:14.5px; padding:8px 14px;">Substrate (εᵣ = 2.2)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 9: 14.14 CHARACTERISTIC IMPEDANCE Z_c INSPECTOR
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Step 2</span>
+        <span class="freq-pill">Wide-Line Branch (W₀/h &gt; 1)</span>
+      </div>
+      <h2 class="slide-title anim">Feed Line Characteristic Impedance (Z_c = 68.27 Ω)</h2>
+      <div class="slide-body">
+        <div class="math-card anim">
+          <div class="card-label blue" style="text-align:left;">Wide Microstrip Impedance Equation (Core of Balanis 14.1, 14.2 &amp; 14.14)</div>
+          $$Z_c = \frac{120\pi}{\sqrt{\varepsilon_{reff}}\left[\dfrac{W_0}{h} + 1.393 + 0.667\ln\!\left(\dfrac{W_0}{h} + 1.444\right)\right]} = \frac{376.991}{1.3497 \times 4.0917} = \mathbf{68.27\;\Omega}$$
+        </div>
+
+        <div class="anim" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-outline active-tab" data-zc-part="num">1. Numerator (120π)</button>
+          <button class="btn btn-outline" data-zc-part="eps">2. Permittivity Root (√1.8216)</button>
+          <button class="btn btn-outline" data-zc-part="br">3. Geometry Bracket (4.0917)</button>
+          <button class="btn btn-outline" data-zc-part="res">4. Result (68.27 Ω)</button>
+        </div>
+
+        <div class="card accent-green tint-green anim" style="text-align:center; padding:28px;">
+          <div id="zc-inspector-msg" style="font-size:24px; font-weight:700; color:#14532D;">
+            Numerator: Free-space intrinsic impedance 120π = 376.991 Ω.
+          </div>
+          <p style="font-size:18px; color:#384963; margin-top:12px;">
+            This exact sequence covers microstrip line analysis (Problems 14.1 and 14.2) before matching the patch.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 10: 14.14 IMPEDANCE MATCHING LAW (cos²)
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Step 3</span>
+        <span class="freq-pill">Target: 152.44 Ω → 68.27 Ω</span>
+      </div>
+      <h2 class="slide-title anim">Balancing Patch Resistance Against Z_c via cos²(πy₀ / L)</h2>
+      <div class="slide-body">
+        <div class="math-card anim">
+          $$R_{in}(y_0) = R_{in}(0)\cos^2\!\left(\frac{\pi}{L}\,y_0\right) = Z_c$$
+        </div>
+        <div class="grid-2-eq anim">
+          <div class="card accent-blue" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-label blue">Step 3A | Isolate Squared Cosine</div>
+            <div style="text-align:center; font-size:28px; margin:20px 0;">
+              $$\cos^2\!\left(\frac{\pi}{L}\,y_0\right) = \frac{Z_c}{R_{in}(0)} = \frac{68.27}{152.44} = \mathbf{0.4478}$$
+            </div>
+            <p style="font-size:18.5px; color:#475569; text-align:center;">Required impedance reduction ratio from edge to inset.</p>
+          </div>
+          <div class="card accent-green" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-label green">Step 3B | Take Square Root</div>
+            <div style="text-align:center; font-size:28px; margin:20px 0;">
+              $$\cos\!\left(\frac{\pi}{L}\,y_0\right) = \sqrt{0.4478} = \mathbf{0.6692}$$
+            </div>
+            <p style="font-size:18.5px; color:#475569; text-align:center;">Next step converts arccos(0.6692) cleanly into radians.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 11: 14.14 INTERACTIVE DEG vs RAD CHECK
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Step 4</span>
+        <span class="freq-pill">Radian Verification</span>
+      </div>
+      <h2 class="slide-title anim">Solving Inset Depth y₀ = 0.2418 cm and Radian Check</h2>
+      <div class="slide-body">
+        <div class="math-card compact anim">
+          $$\frac{\pi}{L}\,y_0 = \cos^{-1}(0.6692) = 48.0^\circ = \mathbf{0.8377\text{ rad}}$$
+        </div>
+
+        <div class="card anim" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:22px; font-weight:700; color:#0E1C36;">Toggle Angle Units Inside (L / π) Formula:</div>
+            <div style="display:flex; gap:12px;">
+              <button id="btn-mode-deg" class="btn btn-outline">Degrees (48.0°)</button>
+              <button id="btn-mode-rad" class="btn btn-outline active-tab">Radians (0.8377 rad)</button>
+            </div>
+          </div>
+
+          <div class="math-card" id="degrad-eq" style="margin:16px 0;"></div>
+
+          <div>
+            <div style="font-size:16px; font-weight:700; color:#475569; margin-bottom:8px;">
+              Scale Relative to Full Patch Length (L = 0.9068 cm = 100%)
+            </div>
+            <div style="width:100%; height:32px; border-radius:8px; background:#E7E2D7; overflow:hidden;">
+              <div id="degrad-bar" style="height:100%; width:26.7%; background:#14804A; transition:all 0.4s var(--ease-expo);"></div>
+            </div>
+            <div id="degrad-verdict" style="font-size:21px; font-weight:700; margin-top:16px; text-align:center;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 12: 14.14 LIVE THREE.JS 3D INSET-CARVING PATCH SIMULATOR
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Interactive 3D Inset Simulator</span>
+        <span class="freq-pill">Drag Inset Depth y₀</span>
+      </div>
+      <h2 class="slide-title anim">Live 3D Inset Carving: Eliminating Reflection at y₀ = 0.2418 cm</h2>
+      <div class="slide-body">
+        <div class="stage-3d anim" style="flex:1;">
+          <div class="canvas-wrap">
+            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT  |  WATCH RED REFLECTED WAVE VANISH</span>
+            <canvas id="lab-s12-3d"></canvas>
+          </div>
+          <div class="stage-controls" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="control-row" style="margin:0;">
+              <label style="min-width:165px;">Inset Depth y₀:</label>
+              <input id="slider-y0" class="slider" type="range" min="0" max="0.44" step="0.002" value="0" />
+              <button id="btn-y0-snap" class="btn btn-emerald" style="font-size:15.5px; padding:8px 18px;">Snap to y₀ = 0.2418 cm</button>
+            </div>
+            <div id="lab-s12-stats" style="display:flex; justify-content:space-around; font-size:21px; padding-top:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 13: 13.27 DESIGN TARGET (20 dB → 100)
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 13.27</strong> &nbsp;|&nbsp; Conical Horn Antennas</span>
+        <span class="freq-pill">Balanis Chapter 13  |  10 GHz</span>
+      </div>
+      <h2 class="slide-title anim">Optimum Conical Horn Target: 20 dB (100×) Directivity</h2>
+      <div class="slide-body">
+        <div class="math-card anim">
+          $$\lambda = \frac{c}{f} = 3.0\text{ cm}, \qquad D_c(\text{dB}) = 15 + 5 = \mathbf{20\text{ dB}} \;\;\Longrightarrow\;\; D_c = 10^{20/10} = \mathbf{100}$$
+        </div>
+
+        <div class="card anim" style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:22px; font-weight:700; color:#0E1C36;">Decibel to Linear Directivity Scale:</div>
+            <div style="display:flex; gap:12px;">
+              <button id="btn-gain-15" class="btn btn-outline">Reference Horn (15 dB)</button>
+              <button id="btn-gain-20" class="btn btn-outline active-tab">Design Target (+5 dB = 20 dB)</button>
+            </div>
+          </div>
+
+          <div style="width:100%; height:44px; border-radius:10px; background:#E7E2D7; overflow:hidden;">
+            <div id="gain-linear-bar" style="height:100%; width:100%; background:linear-gradient(90deg, #1D5BFF, #14804A); transition:width 0.5s var(--ease-expo);"></div>
+          </div>
+          <div id="gain-linear-val" style="font-size:25px; font-weight:700; color:#0E1C36; text-align:center;"></div>
+          <p style="font-size:19px; color:#475569; text-align:center;">
+            A 5 dB gain increase multiplies linear directivity by 3.16× (from 31.6 to 100). Always substitute linear D_c = 100 into aperture formulas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 14: 13.27 LIVE PHASE-ERROR SIMULATOR
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 13.27</strong> &nbsp;|&nbsp; Phase-Error Trade-Off</span>
+        <span class="freq-pill">Drag Slanted Length l</span>
+      </div>
+      <h2 class="slide-title anim">Quadratic Phase Error and Optimum Efficiency (52.2%)</h2>
+      <div class="slide-body">
+        <div class="math-card compact anim">
+          $$d_m = \sqrt{3\,l\,\lambda} \;\;\Longrightarrow\;\; \varepsilon_{ap} = \mathbf{52.2\%}\;(0.522), \qquad D_c = \varepsilon_{ap}\left(\frac{\pi d_m}{\lambda}\right)^2$$
+        </div>
+        <div class="stage-light anim" style="flex:1;">
+          <canvas id="lab-s14-canvas" style="flex:1;"></canvas>
+          <div class="stage-controls light-bar">
+            <div class="control-row" style="margin:0;">
+              <label style="min-width:165px;">Slanted Length l:</label>
+              <input id="slider-horn-l" class="slider" type="range" min="9.5" max="30.0" step="0.2" value="19.41" />
+              <button id="btn-horn-opt" class="btn btn-emerald" style="font-size:15.5px; padding:8px 18px;">Optimum Length (19.41 cm)</button>
+            </div>
+            <div id="lab-s14-status" style="text-align:center; font-size:18px; margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 15: 13.27 INVERSE GEOMETRY SYNTHESIS
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 13.27</strong> &nbsp;|&nbsp; Inverse Design Synthesis</span>
+        <span class="freq-pill">Step-by-Step Dimensions</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 class="slide-title anim" style="margin:0;">Synthesizing Aperture Diameter (dₘ) and Slanted Length (l)</h2>
+        <button id="btn-s15-step" class="btn btn-primary anim">Reset Step View</button>
+      </div>
+      <div class="slide-body grid-2-eq">
+        <div id="s15-dim-d" class="card accent-blue anim" style="display:flex; flex-direction:column; justify-content:space-between; transition:opacity 0.4s ease;">
+          <div>
+            <div class="card-label blue">Step 1 | Aperture Diameter dₘ</div>
+            <div class="math-card compact" style="margin-top:12px;">
+              $$\frac{\pi d_m}{\lambda} = \sqrt{\frac{D_c}{\varepsilon_{ap}}} = \sqrt{\frac{100}{0.522}} = 13.841$$
+            </div>
+            <div class="math-card compact" style="margin-top:14px;">
+              $$\frac{d_m}{\lambda} = \frac{13.841}{\pi} = 4.4057 \;\Longrightarrow\; d_m = 4.4057 \times 3$$
+            </div>
+          </div>
+          <div style="background:#ECF3FF; border:1.5px solid #BFDBFE; color:#1E3A8A; padding:20px; border-radius:12px; text-align:center; font-size:38px; font-weight:700; margin-top:18px;">
+            dₘ = 13.22 cm <span style="font-size:19px; color:#475569;">(13.217 cm exact)</span>
+          </div>
+        </div>
+
+        <div id="s15-dim-l" class="card accent-green anim" style="display:flex; flex-direction:column; justify-content:space-between; transition:opacity 0.4s ease;">
+          <div>
+            <div class="card-label green">Step 2 | Optimum Slanted Length l</div>
+            <div class="math-card compact" style="margin-top:12px;">
+              $$d_m = \sqrt{3\,l\,\lambda} \;\;\Longrightarrow\;\; l = \frac{d_m^2}{3\,\lambda}$$
+            </div>
+            <div class="math-card compact" style="margin-top:14px;">
+              $$l = \frac{(13.217)^2}{3 \times 3} = \frac{174.69}{9}$$
+            </div>
+          </div>
+          <div style="background:#ECFDF5; border:1.5px solid #A7F3D0; color:#14532D; padding:20px; border-radius:12px; text-align:center; font-size:38px; font-weight:700; margin-top:18px;">
+            l = 19.41 cm <span style="font-size:19px; color:#475569;">(6.47 λ)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 16: 13.27 LIVE THREE.JS 3D METALLIC CONICAL HORN + 2ψ_c
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Problem 13.27</strong> &nbsp;|&nbsp; 3D CAD Model &amp; Flare Angle</span>
+        <span class="freq-pill">Interactive 3D Bronze Horn</span>
+      </div>
+      <h2 class="slide-title anim">3D Conical Horn Geometry and Total Flare Angle (2ψc = 39.81°)</h2>
+      <div class="slide-body grid-2">
+        <div class="stage-3d anim">
+          <div class="canvas-wrap">
+            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT  |  dₘ = 13.22 cm  |  l = 19.41 cm</span>
+            <canvas id="lab-s16-3d"></canvas>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="math-card compact anim">
+            <div class="card-label blue" style="text-align:left;">Right-Triangle Trigonometry</div>
+            $$\sin(\psi_c) = \frac{d_m / 2}{l} = \frac{13.217}{2 \times 19.41} = 0.3405$$
+          </div>
+          <div class="math-card mint compact anim">
+            $$\psi_c = 19.91^\circ \;\;\Longrightarrow\;\; \mathbf{2\psi_c = 39.81^\circ}$$
+          </div>
+          <div class="card navy-panel accent-copper anim" style="flex:1;">
+            <div class="card-label gold">Final Design Summary (10 GHz)</div>
+            <ul class="en-list">
+              <li>Aperture diameter: dₘ = 13.22 cm (4.41 λ)</li>
+              <li>Slanted length: l = 19.41 cm (6.47 λ)</li>
+              <li>Total flare angle: 2ψc = 39.81° (20 dB gain)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 17: GRAND 10 GHz ENGINEERING SYNTHESIS
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Engineering Synthesis</strong> &nbsp;|&nbsp; 10 GHz Comparison</span>
+        <span class="freq-pill">Click Any Card</span>
+      </div>
+      <h2 class="slide-title anim">Complete 10 GHz Comparison: Patch vs. Conical Horn</h2>
+      <div class="slide-body">
+        <div class="grid-3 anim" style="flex:1;">
+          <div class="card hoverable accent-copper" data-syn="p1" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-label copper">Problem 14.38</div>
+              <div style="font-size:24px; font-weight:700; color:#0E1C36;">Coaxial Probe Feed</div>
+              <div style="font-size:40px; font-weight:700; color:#C26D2D; margin:18px 0;">+j39.15 Ω</div>
+            </div>
+            <ul class="en-list" style="font-size:18px;">
+              <li>Quantifies vertical pin parasitic inductance.</li>
+              <li>Balanced via series cap or patch trim.</li>
+              <li>Compact rear-fed PCB integration.</li>
+            </ul>
+          </div>
+
+          <div class="card hoverable accent-blue" data-syn="p2" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-label blue">Problem 14.14</div>
+              <div style="font-size:24px; font-weight:700; color:#0E1C36;">Inset Feed Matching</div>
+              <div style="font-size:40px; font-weight:700; color:#14804A; margin:18px 0;">y₀ = 0.2418 cm</div>
+            </div>
+            <ul class="en-list" style="font-size:18px;">
+              <li>Complete impedance match (VSWR = 1.00).</li>
+              <li>Zero external matching hardware.</li>
+              <li>Ideal for planar arrays and compact PCBs.</li>
+            </ul>
+          </div>
+
+          <div class="card hoverable accent-green" data-syn="p3" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-label green">Problem 13.27</div>
+              <div style="font-size:24px; font-weight:700; color:#0E1C36;">Optimum Conical Horn</div>
+              <div style="font-size:40px; font-weight:700; color:#0E1C36; margin:18px 0;">2ψc = 39.81°</div>
+            </div>
+            <ul class="en-list" style="font-size:18px;">
+              <li>High directivity: 20 dB (100× linear).</li>
+              <li>dₘ = 13.22 cm, l = 19.41 cm, εₐₚ = 52.2%.</li>
+              <li>Suited for radar and satellite dish feeds.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card navy-panel anim" style="padding:22px 28px;">
+          <div id="syn-detail-bar" style="font-size:20px; font-weight:600; color:#F0C475; text-align:center;">
+            Select any of the three cards above to summarize its engineering selection criteria.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 18: INTERACTIVE BONUS CLOSING FOR DR. ESRAA
+         ==================================================================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker"><span class="dot"></span><strong>Thank You</strong> &nbsp;|&nbsp; Questions &amp; Discussion</span>
+        <span class="freq-pill">Supervised by Dr. Esraa</span>
+      </div>
+      <div id="bonus-arena" class="anim">
+        <canvas id="bonus-canvas"></canvas>
+        <div id="bonus-bubble"></div>
+
+        <div class="bonus-question">هل هتدينا بونص يا دكتورة إسراء؟</div>
+        <div id="bonus-sub" class="bonus-sub">Microstrip &amp; Horn Antennas  |  Problems 14.38, 14.14, and 13.27 (10 GHz)</div>
+
+        <button id="btn-bonus-yes" class="btn btn-emerald bonus-btn-yes">آه</button>
+        <button id="btn-bonus-no" class="btn btn-crimson bonus-btn-no">لأ</button>
+
+        <button id="btn-bonus-reset" title="Reset" style="position:absolute; left:22px; bottom:20px; z-index:15; background:#F5F2EB; border:1px solid #D7D0C2; color:#66758F; padding:6px 14px; border-radius:8px; font-family:'Space Grotesk',sans-serif; font-size:13px; cursor:pointer;">
+          Reset
+        </button>
+      </div>
+    </section>
+
+    <canvas id="transition-canvas" width="1920" height="1080"></canvas>
+
+    <div id="nav-rail">
+      <span class="nav-meta">Antenna Engineering  |  C. A. Balanis, Chapters 13 &amp; 14</span>
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <div class="nav-btns">
+        <span id="slide-counter" class="nav-meta" style="margin-right:10px;">01 / 18</span>
+        <button class="nav-icon-btn" id="btn-prev" title="Previous">&#8249;</button>
+        <button class="nav-icon-btn" id="btn-next" title="Next">&#8250;</button>
+        <button class="nav-icon-btn" id="btn-fs" title="Fullscreen">&#x26F6;</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
