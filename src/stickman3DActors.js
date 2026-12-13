@@ -464,6 +464,7 @@ export function initTeamRosterStickman(getActiveSlideIndex) {
   const st = {
     x: 1620,
     targetX: 884,
+    y: 136,
     facing: -1,
     pose: 'idle',
     emotion: 'happy',
@@ -471,17 +472,138 @@ export function initTeamRosterStickman(getActiveSlideIndex) {
     gloves: false,
     introActive: false,
     introElapsed: 0,
+    heroMode: false,
+    heroTime: 0,
+    sonicRings: [],
     sparks: [],
   };
 
+  function drawSupermanStickman(c, x, y, facing, phase, scale = 0.60) {
+    c.save();
+    c.translate(x, y);
+    c.scale(facing * scale, scale);
+    c.rotate(-0.14 + Math.sin(phase * 1.4) * 0.05);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    // Flowing crimson Superman cape billowing dynamically behind shoulders
+    const wave1 = Math.sin(phase * 3.8) * 14;
+    const wave2 = Math.cos(phase * 3.2) * 18;
+    const capeGrad = c.createLinearGradient(-150, -10, 18, 0);
+    capeGrad.addColorStop(0, '#991B1B');
+    capeGrad.addColorStop(0.55, '#DC2626');
+    capeGrad.addColorStop(1, '#EF4444');
+    c.fillStyle = capeGrad;
+    c.beginPath();
+    c.moveTo(14, -10);
+    c.bezierCurveTo(-36, -34 + wave1 * 0.5, -102, -46 + wave2, -162, -22 + wave1);
+    c.lineTo(-148, 22 + wave2 * 0.7);
+    c.bezierCurveTo(-92, 16 + wave1 * 0.5, -34, 10, 12, 4);
+    c.closePath();
+    c.fill();
+
+    // Subtle golden cape trim highlight
+    c.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(12, -8);
+    c.bezierCurveTo(-40, -28 + wave1 * 0.4, -100, -38 + wave2 * 0.9, -156, -18 + wave1);
+    c.stroke();
+
+    // Back leg trailing horizontally in sleek flying silhouette
+    c.strokeStyle = '#3B5275';
+    c.lineWidth = 8.5;
+    c.beginPath();
+    c.moveTo(-48, 4);
+    c.lineTo(-96, 16 + Math.sin(phase * 2) * 4);
+    c.lineTo(-140, 12);
+    c.stroke();
+
+    // Back arm tucked heroically at hip
+    c.beginPath();
+    c.moveTo(12, -4);
+    c.lineTo(-18, 18);
+    c.lineTo(-42, 14);
+    c.stroke();
+
+    // Main horizontal torso + front outstretched flying leg + front fist thrust forward
+    c.strokeStyle = '#0E1C36';
+    c.lineWidth = 9.5;
+    c.beginPath();
+    c.moveTo(-48, 4);
+    c.quadraticCurveTo(-18, -6, 16, -6); // muscular arch
+    c.moveTo(-48, 4);
+    c.lineTo(-98, 2);
+    c.lineTo(-146, -2 + Math.cos(phase * 2) * 4); // front leg straight back
+    c.moveTo(16, -6);
+    c.lineTo(64, -14);
+    c.lineTo(110, -18); // iconic outstretched Superman punch arm!
+    c.stroke();
+
+    // Iconic Blue/Red/Gold chest emblem diamond
+    c.fillStyle = '#1D5BFF';
+    c.strokeStyle = '#FACC15';
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(-10, -14);
+    c.lineTo(6, -14);
+    c.lineTo(12, -4);
+    c.lineTo(-2, 8);
+    c.lineTo(-16, -4);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Glowing gold/crimson power fist forward
+    c.fillStyle = '#DC2626';
+    c.strokeStyle = '#FACC15';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(112, -18, 11.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Head looking heroically forward with determined grin + flying hair curl
+    c.fillStyle = '#FFFFFF';
+    c.strokeStyle = '#0E1C36';
+    c.lineWidth = 6.5;
+    c.beginPath();
+    c.arc(38, -22, 22, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Classic Superman forehead curl!
+    c.strokeStyle = '#0E1C36';
+    c.lineWidth = 3.5;
+    c.beginPath();
+    c.arc(54, -36, 7, 0.2 * Math.PI, 1.35 * Math.PI);
+    c.stroke();
+
+    // Confident eyes + bold hero smile
+    c.fillStyle = '#0E1C36';
+    c.beginPath();
+    c.arc(43, -24, 2.8, 0, Math.PI * 2);
+    c.arc(52, -24, 2.8, 0, Math.PI * 2);
+    c.fill();
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.arc(47, -17, 6.5, 0.12 * Math.PI, 0.85 * Math.PI);
+    c.stroke();
+
+    c.restore();
+  }
+
   const triggerEntrance = () => {
     st.introActive = true;
+    st.heroMode = false;
     st.introElapsed = 0;
     st.x = 1660;
     st.targetX = 1280;
+    st.y = 136;
     st.facing = -1;
     st.pose = 'run';
     st.gloves = true;
+    orderedCards.forEach((c) => c.classList.remove('hero-active'));
 
     gsap.killTweensOf(orderedCards);
     gsap.fromTo(
@@ -502,21 +624,46 @@ export function initTeamRosterStickman(getActiveSlideIndex) {
     );
   };
 
-  // Interactive hover spotlight: Stickman sprints smoothly under whichever column is hovered!
+  // Interactive hover: Mahmoud (idx 0) triggers full Superman Flight Mode; 02..08 get polite pointer!
   orderedCards.forEach((card) => {
     const idx = parseInt(card.dataset.teamIdx, 10);
     card.addEventListener('mouseenter', () => {
       st.introActive = false;
-      const isRightCol = idx < 4; // RTL: 01..04 on right, 05..08 on left
-      st.targetX = isRightCol ? 1320 : 448;
-      st.pose = 'point';
-      st.emotion = 'happy';
-      st.gloves = true;
-      soundFX.play('tick', 0.7);
-      spawnParticles(st.sparks, st.targetX, 78, 6, idx < 4 ? '#1D5BFF' : '#14804A', 2.8, 1.5);
+      if (idx === 0) {
+        st.heroMode = true;
+        st.heroTime = 0;
+        card.classList.add('hero-active');
+        soundFX.play('lock', 0.95);
+        st.sonicRings.push({ x: st.x, y: 74, rx: 10, ry: 22, life: 1.0 });
+        spawnParticles(st.sparks, st.x, 76, 20, '#FACC15', 5.4, 1.4);
+        spawnParticles(st.sparks, st.x, 76, 14, '#DC2626', 4.6, 1.2);
+        spawnParticles(st.sparks, st.x, 76, 14, '#1D5BFF', 5.0, 1.6);
+      } else {
+        st.heroMode = false;
+        orderedCards[0]?.classList.remove('hero-active');
+        const isRightCol = idx < 4;
+        st.targetX = isRightCol ? 1320 : 448;
+        st.pose = 'point';
+        st.emotion = 'happy';
+        st.gloves = true;
+        soundFX.play('tick', 0.7);
+        spawnParticles(st.sparks, st.targetX, 78, 6, idx < 4 ? '#1D5BFF' : '#14804A', 2.8, 1.5);
+      }
     });
     card.addEventListener('mouseleave', () => {
-      if (!st.introActive) {
+      if (idx === 0) {
+        st.heroMode = false;
+        card.classList.remove('hero-active');
+        st.targetX = 1320;
+        st.pose = 'celebrate';
+        setTimeout(() => {
+          if (!st.heroMode && !st.introActive) {
+            st.targetX = 884;
+            st.pose = 'idle';
+            st.gloves = false;
+          }
+        }, 420);
+      } else if (!st.introActive && !st.heroMode) {
         st.targetX = 884;
         st.pose = 'idle';
         st.gloves = false;
@@ -531,18 +678,96 @@ export function initTeamRosterStickman(getActiveSlideIndex) {
     lastT = now;
     if (getActiveSlideIndex() !== 1) return;
 
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle thin drafting runway baseline
+    const floorY = 136;
+    ctx.strokeStyle = st.heroMode ? 'rgba(29, 91, 255, 0.28)' : 'rgba(20, 27, 41, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(40, floorY + 2);
+    ctx.lineTo(1728, floorY + 2);
+    ctx.stroke();
+
+    if (st.heroMode) {
+      // SUPERMAN FLIGHT CHOREOGRAPHY!
+      st.heroTime += dt;
+      st.phase += dt * 7.5;
+
+      // Sweeps heroically across the runway in a smooth figure-8 flight path, banking at edges
+      const targetFlyX = 920 + Math.sin(st.heroTime * 2.25) * 610;
+      const vx = targetFlyX - st.x;
+      st.x += vx * Math.min(1, dt * 6.5);
+      if (Math.abs(vx) > 6) st.facing = vx > 0 ? 1 : -1;
+      st.y += (74 + Math.sin(st.heroTime * 4.6) * 14 - st.y) * Math.min(1, dt * 8);
+
+      // Periodic sonic boom rings & heroic golden/cobalt/crimson contrail sparks
+      if (Math.floor(st.heroTime * 3.4) !== Math.floor((st.heroTime - dt) * 3.4)) {
+        st.sonicRings.push({ x: st.x - st.facing * 26, y: st.y, rx: 8, ry: 20, life: 1.0 });
+      }
+      if (Math.random() < 0.72) {
+        const col = Math.random() < 0.45 ? '#FACC15' : Math.random() < 0.75 ? '#1D5BFF' : '#DC2626';
+        st.sparks.push({
+          x: st.x - st.facing * 72 + (Math.random() - 0.5) * 14,
+          y: st.y + (Math.random() - 0.5) * 18,
+          vx: -st.facing * (4.2 + Math.random() * 4.0),
+          vy: (Math.random() - 0.5) * 1.4,
+          r: 2.2 + Math.random() * 2.6,
+          life: 0.9,
+          decay: 0.042,
+          color: col,
+        });
+      }
+
+      // Crisp horizontal air-rush speed lines trailing behind Superman
+      ctx.strokeStyle = 'rgba(29, 91, 255, 0.34)';
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < 4; i++) {
+        const lx = st.x - st.facing * (95 + i * 32 + ((st.heroTime * 260 + i * 47) % 120));
+        const ly = st.y - 24 + i * 16;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx - st.facing * (46 + (i % 2) * 28), ly);
+        ctx.stroke();
+      }
+
+      // Ground shadow tracking Superman's flight horizontally
+      ctx.fillStyle = 'rgba(14, 28, 54, 0.12)';
+      ctx.beginPath();
+      ctx.ellipse(st.x, floorY + 2, 46, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sonic boom shockwave rings
+      for (let i = st.sonicRings.length - 1; i >= 0; i--) {
+        const r = st.sonicRings[i];
+        r.rx += dt * 36;
+        r.ry += dt * 68;
+        r.life -= dt * 1.65;
+        if (r.life <= 0) { st.sonicRings.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(29, 91, 255, ${r.life * 0.55})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      drawSupermanStickman(ctx, st.x, st.y, st.facing, st.phase, 0.62);
+      stepAndDrawParticles(ctx, st.sparks, 0.02);
+      return;
+    }
+
+    // Normal Ground Mode (Entrance & Polite Hover on 02..08)
+    st.y += (floorY - st.y) * Math.min(1, dt * 10);
+
     if (st.introActive) {
       st.introElapsed += dt;
       if (st.introElapsed < 0.42) {
-        // Right column (01..04) sweeps in
         st.targetX = 1320;
         st.pose = 'point';
       } else if (st.introElapsed < 0.88) {
-        // Sprint to left column (05..08) as they sweep in
         st.targetX = 448;
         st.pose = 'point';
       } else if (st.introElapsed < 1.38) {
-        // Return center & politely bow to Dr. Esraa!
         st.targetX = 884;
         st.pose = 'bow';
       } else if (st.introElapsed < 1.95) {
@@ -565,20 +790,9 @@ export function initTeamRosterStickman(getActiveSlideIndex) {
       st.phase += dt * 4.5;
     }
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Subtle thin drafting runway baseline with generous headroom for Stickman head + raised hands
-    const floorY = 136;
-    ctx.strokeStyle = 'rgba(20, 27, 41, 0.14)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(40, floorY + 2);
-    ctx.lineTo(1728, floorY + 2);
-    ctx.stroke();
-
     drawArticulatedStickman(ctx, {
       x: st.x,
-      y: floorY,
+      y: st.y,
       scale: 0.55,
       facing: st.facing,
       pose: isMoving ? 'run' : st.pose,

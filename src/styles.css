@@ -464,6 +464,33 @@ html, body {
   box-shadow: 0 14px 28px rgba(29, 91, 255, 0.11);
   border-color: var(--blue);
 }
+.team-row-card[data-team-idx="0"] {
+  position: relative;
+  overflow: hidden;
+}
+.team-row-card[data-team-idx="0"]::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -120%;
+  width: 65%; height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(240, 196, 117, 0.32) 48%, rgba(29, 91, 255, 0.16) 56%, transparent 100%);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.team-row-card[data-team-idx="0"].hero-active {
+  transform: translateY(-5px) scale(1.015);
+  border-color: #1D5BFF;
+  border-right-color: #DC2626;
+  box-shadow: 0 18px 38px rgba(29, 91, 255, 0.22), 0 0 0 2px rgba(240, 196, 117, 0.55);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F5F9FF 100%);
+}
+.team-row-card[data-team-idx="0"].hero-active::after {
+  animation: heroSweep 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes heroSweep {
+  0% { left: -90%; }
+  100% { left: 150%; }
+}
 .team-idx {
   font-family: 'Space Grotesk', sans-serif;
   font-size: 21px;
