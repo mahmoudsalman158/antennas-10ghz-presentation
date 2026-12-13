@@ -16,23 +16,23 @@ function renderTex(el, tex, display = true) {
 
 export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickActors = null) {
   // Generic Internal 3D / 2D Schematic Tab Switchers across Slides 3, 7, 8, 12, 13, 16, 17
+  const paneSwitchers = {};
   document.querySelectorAll('[data-pane-group]').forEach((group) => {
+    const groupName = group.dataset.paneGroup;
     const btns = Array.from(group.querySelectorAll('[data-pane-target]'));
     const overlayIds = btns
       .map((b) => b.dataset.paneTarget)
       .filter((id) => document.getElementById(id)?.classList.contains('diagram-overlay'));
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        btns.forEach((x) => x.classList.remove('active'));
-        btn.classList.add('active');
-        soundFX.play('click');
-        const targetId = btn.dataset.paneTarget;
-        overlayIds.forEach((oid) => {
-          const el = document.getElementById(oid);
-          if (el) el.classList.toggle('show', oid === targetId);
-        });
+    const activate = (targetId, silent = false) => {
+      btns.forEach((x) => x.classList.toggle('active', x.dataset.paneTarget === targetId));
+      if (!silent) soundFX.play('click');
+      overlayIds.forEach((oid) => {
+        const el = document.getElementById(oid);
+        if (el) el.classList.toggle('show', oid === targetId);
       });
-    });
+    };
+    paneSwitchers[groupName] = activate;
+    btns.forEach((btn) => btn.addEventListener('click', () => activate(btn.dataset.paneTarget, false)));
   });
 
   // Slide 3: 14.38 Live Coaxial Probe Sliders -> updates KaTeX, Three.js 3D model, & Stickman Actor
@@ -56,8 +56,8 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
       if (threeCtrl.updateProbe3D) threeCtrl.updateProbe3D(h, d);
       if (actorKind && stickActors) stickActors.onProbeAdjust(h, d, actorKind);
     };
-    sliderH.addEventListener('input', () => { soundFX.play('tick'); sync('h'); });
-    sliderD.addEventListener('input', () => { soundFX.play('tick'); sync('d'); });
+    sliderH.addEventListener('input', () => { paneSwitchers.s3?.('s3-3d', true); soundFX.play('tick'); sync('h'); });
+    sliderD.addEventListener('input', () => { paneSwitchers.s3?.('s3-3d', true); soundFX.play('tick'); sync('d'); });
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         soundFX.play('lock');
@@ -72,6 +72,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
   const probeModeBtns = document.querySelectorAll('[data-probe-mode]');
   probeModeBtns.forEach((b) => {
     b.addEventListener('click', () => {
+      paneSwitchers.s3?.('s3-3d', true);
       probeModeBtns.forEach((x) => x.classList.remove('active-tab'));
       b.classList.add('active-tab');
       soundFX.play('click');
@@ -95,11 +96,11 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
     });
   }
 
-  // Slide 5: 4-Step Progressive Reveal
+  // Slide 5: 4-Step Progressive Reveal (all 4 readable on load matching PPTX; click Next Step to cycle)
   const steps5 = document.querySelectorAll('#s5-steps .step-item');
   const btnNext5 = document.getElementById('btn-s5-next');
   if (steps5.length) {
-    let count = 1;
+    let count = steps5.length;
     const apply = () => steps5.forEach((el, i) => {
       el.classList.toggle('revealed', i < count);
       el.classList.toggle('dimmed', i >= count);
@@ -305,6 +306,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
   };
   fringeBtns.forEach((b) => {
     b.addEventListener('click', () => {
+      paneSwitchers.s8?.('s8-3d', true);
       fringeBtns.forEach((x) => x.classList.remove('active-tab'));
       b.classList.add('active-tab');
       soundFX.play('click');
@@ -390,9 +392,10 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
       if (threeCtrl.updateInset3D) threeCtrl.updateInset3D(y0);
       if ((fromUser || snapped) && stickActors) stickActors.onInsetCarve(y0, matched, snapped);
     };
-    sliderY0.addEventListener('input', () => syncY0(true, false));
+    sliderY0.addEventListener('input', () => { paneSwitchers.s12?.('s12-3d', true); syncY0(true, false); });
     if (btnSnapY0) {
       btnSnapY0.addEventListener('click', () => {
+        paneSwitchers.s12?.('s12-3d', true);
         sliderY0.value = '0.2418';
         soundFX.play('lock');
         syncY0(false, true);
@@ -405,6 +408,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
   const insetViewBtns = document.querySelectorAll('[data-inset-view]');
   insetViewBtns.forEach((b) => {
     b.addEventListener('click', () => {
+      paneSwitchers.s12?.('s12-3d', true);
       insetViewBtns.forEach((x) => x.classList.remove('active-tab'));
       b.classList.add('active-tab');
       soundFX.play('click');
@@ -535,6 +539,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
   const hornRfBtns = document.querySelectorAll('[data-horn-rf]');
   hornRfBtns.forEach((b) => {
     b.addEventListener('click', () => {
+      paneSwitchers.s16?.('s16-3d', true);
       hornRfBtns.forEach((x) => x.classList.remove('active-tab'));
       b.classList.add('active-tab');
       soundFX.play('click');
@@ -546,6 +551,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex, stickAct
   const hornFinishBtns = document.querySelectorAll('[data-horn-finish]');
   hornFinishBtns.forEach((b) => {
     b.addEventListener('click', () => {
+      paneSwitchers.s16?.('s16-3d', true);
       hornFinishBtns.forEach((x) => x.classList.remove('active-tab'));
       b.classList.add('active-tab');
       soundFX.play('click');

@@ -27,14 +27,14 @@ function fitViewport() {
 window.addEventListener('resize', fitViewport);
 fitViewport();
 
-function animateSlideEntrance(slideEl, delay = 0) {
+function animateSlideEntrance(slideEl) {
   const items = slideEl.querySelectorAll('.anim');
   if (!items.length) return;
   gsap.killTweensOf(items);
   gsap.fromTo(
     items,
-    { opacity: 0, y: 18 },
-    { opacity: 1, y: 0, duration: 0.44, delay, stagger: 0.045, ease: 'power3.out', clearProps: 'transform,opacity' }
+    { opacity: 0.92, y: 10 },
+    { opacity: 1, y: 0, duration: 0.32, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity' }
   );
 }
 
@@ -56,9 +56,9 @@ function goTo(targetIdx) {
   current = targetIdx;
   updateChrome(current);
   soundFX.play(dir > 0 && targetIdx % 2 === 1 ? 'paper' : 'air');
-  gsap.set(toEl.querySelectorAll('.anim'), { opacity: 0, y: 18 });
-  animateSlideEntrance(toEl, 0.36);
-  director.run(fromEl, toEl, transIdx, dir, () => {});
+  director.run(fromEl, toEl, transIdx, dir, () => {
+    animateSlideEntrance(toEl);
+  });
 }
 
 window.DeckGo = goTo;

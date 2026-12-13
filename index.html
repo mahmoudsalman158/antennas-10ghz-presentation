@@ -98,12 +98,12 @@
           <div class="canvas-wrap">
             <span class="spec-tag">RT/duroid 5880 · 4-Bolt SMA</span>
             <div class="view-tabs on-dark" data-pane-group="s3">
-              <button class="view-tab-btn active" data-pane-target="s3-3d">3D Hardware</button>
-              <button class="view-tab-btn" data-pane-target="s3-fig">Fig. 1 Schematic</button>
+              <button class="view-tab-btn active" data-pane-target="s3-fig">Fig. 1 Schematic</button>
+              <button class="view-tab-btn" data-pane-target="s3-3d">3D Hardware</button>
             </div>
             <canvas id="lab-1438-3d"></canvas>
             <canvas id="actor-s3" class="stick-actor-overlay"></canvas>
-            <div id="s3-fig" class="diagram-overlay">
+            <div id="s3-fig" class="diagram-overlay show">
               <img src="./diagrams/diag_14_38_probe.png" alt="Coaxial Probe Equivalent Inductance Diagram" />
             </div>
           </div>
@@ -129,22 +129,28 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:18px;">
-          <div class="math-card compact anim" id="lab-1438-eq"></div>
-          <div class="card accent-copper anim" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="math-card compact anim" id="lab-1438-eq" style="padding:12px 18px;"></div>
+          <div class="card accent-blue anim" style="padding:16px 22px;">
+            <div class="card-label blue" style="margin-bottom:6px;">Given Parameters</div>
+            <ul class="en-list" style="font-size:17.5px; gap:5px; color:#0E1C36; font-weight:600;">
+              <li>Operating frequency: f = 10 GHz</li>
+              <li>Probe pin diameter: d = 0.1 cm</li>
+              <li>Substrate height: h = 0.1575 cm</li>
+              <li>Dielectric constant: εᵣ = 2.2</li>
+            </ul>
+          </div>
+          <div class="card accent-copper anim" style="flex:1; padding:16px 22px; display:flex; flex-direction:column; justify-content:space-between;">
             <div>
-              <div class="card-label copper">Given Parameters &amp; Mechanism (10 GHz)</div>
-              <div style="font-size:15.5px; font-weight:700; color:#1D5BFF; background:#ECF3FF; border:1px solid #BFDBFE; border-radius:9px; padding:8px 13px; margin-bottom:12px;">
-                f = 10 GHz &nbsp;|&nbsp; d = 0.1 cm &nbsp;|&nbsp; h = 0.1575 cm &nbsp;|&nbsp; εᵣ = 2.2
-              </div>
-              <ul class="en-list">
-                <li>Inner coax pin (d = 0.1 cm) penetrates substrate height h = 0.1575 cm to feed the copper patch.</li>
-                <li>RF current excites concentric magnetic flux rings, creating series inductive reactance X_f.</li>
-                <li>Larger h lengthens the inductor (higher X_f); wider d relaxes flux density (lower X_f).</li>
+              <div class="card-label copper" style="margin-bottom:6px;">Physical Behavior at 10 GHz</div>
+              <ul class="en-list" style="font-size:17px; gap:7px;">
+                <li>The inner coaxial pin passes vertically through substrate height h to feed the patch.</li>
+                <li>High-frequency current induces a surrounding magnetic field, modeling the pin as a series inductor.</li>
+                <li>Increasing h lengthens the pin (higher X_f); widening d spreads the field (lower X_f).</li>
               </ul>
             </div>
-            <div style="margin-top:14px;">
-              <button id="btn-1438-reset" class="btn btn-primary">Reset to Problem 14.38 Values (+j39.15 Ω)</button>
+            <div style="margin-top:10px;">
+              <button id="btn-1438-reset" class="btn btn-primary" style="padding:9px 16px; font-size:15px;">Reset to Problem 14.38 Values (+j39.15 Ω)</button>
             </div>
           </div>
         </div>
@@ -169,13 +175,18 @@
         <div class="grid-2-eq anim" id="cancel-stage">
           <div class="card accent-blue" style="display:flex; flex-direction:column; justify-content:space-between;">
             <div>
-              <div class="card-label blue">Step A | Expand η and k in Dielectric</div>
-              <div style="text-align:center; font-size:28px; margin:24px 0;">
+              <div class="card-label blue">Step A | Expand η and k Inside Substrate</div>
+              <div style="text-align:center; font-size:26px; margin:14px 0;">
                 $$\frac{\eta\,k\,h}{2\pi} = \frac{\eta_0}{\sqrt{\varepsilon_r}} \cdot \frac{2\pi\sqrt{\varepsilon_r}}{\lambda_0} \cdot \frac{h}{2\pi}$$
               </div>
-              <div style="text-align:center; font-size:21px; color:#475569; margin-top:12px;">
+              <div style="text-align:center; font-size:19px; color:#475569; margin-bottom:10px;">
                 <span class="cancel-term">√εᵣ (numerator and denominator)</span> &nbsp;|&nbsp; <span class="cancel-term">2π / 2π</span>
               </div>
+              <ul class="en-list" style="font-size:17.5px; gap:6px;">
+                <li>Intrinsic substrate impedance: η = η₀ / √εᵣ</li>
+                <li>Dielectric propagation constant: k = (2π / λ₀) · √εᵣ</li>
+                <li>Both √εᵣ and 2π cancel identically from the outer coefficient.</li>
+              </ul>
             </div>
             <div style="display:flex; justify-content:center; margin-top:18px;">
               <button id="btn-cancel-toggle" class="btn btn-primary">Cancel √εᵣ and 2π</button>
@@ -211,30 +222,44 @@
         <h2 class="slide-title anim" style="margin:0;">Four-Step Substitution at 10 GHz</h2>
         <button id="btn-s5-next" class="btn btn-primary anim">Next Step</button>
       </div>
-      <div class="slide-body" id="s5-steps" style="gap:16px;">
-        <div class="step-item revealed anim">
-          <div style="flex:1; font-size:24px;">
+      <div class="slide-body" id="s5-steps" style="gap:12px;">
+        <div class="step-item revealed anim" style="padding:12px 22px;">
+          <div style="flex:1; font-size:22px;">
             $$\mathbf{1)}\quad \lambda_0 = \frac{c}{f} = \frac{3\times 10^{10}\text{ cm/s}}{10\times 10^9\text{ Hz}} = \mathbf{3.0\text{ cm}}$$
           </div>
-          <div style="width:410px; font-size:18px; color:#475569;">Using cm/s keeps all dimensions aligned directly in centimeters.</div>
+          <div style="width:410px; font-size:16.5px; color:#475569;">Using cm/s keeps all dimensions aligned directly in centimeters.</div>
         </div>
-        <div class="step-item dimmed anim">
-          <div style="flex:1; font-size:24px;">
+        <div class="step-item revealed anim" style="padding:12px 22px;">
+          <div style="flex:1; font-size:22px;">
             $$\mathbf{2)}\quad k = \frac{2\pi\sqrt{\varepsilon_r}}{\lambda_0} = \frac{2\pi\sqrt{2.2}}{3} = \mathbf{3.1065\text{ cm}^{-1}}$$
           </div>
-          <div style="width:410px; font-size:18px; color:#475569;">Dielectric compresses wave phase by factor √2.2 = 1.4832.</div>
+          <div style="width:410px; font-size:16.5px; color:#475569;">Dielectric compresses wave phase by factor √2.2 = 1.4832.</div>
         </div>
-        <div class="step-item dimmed anim">
-          <div style="flex:1; font-size:23px;">
+        <div class="step-item revealed anim" style="padding:12px 22px;">
+          <div style="flex:1; font-size:21px;">
             $$\mathbf{3)}\quad \frac{\eta_0 h}{\lambda_0} = \frac{120\pi \times 0.1575}{3} = \mathbf{19.792\;\Omega}, \qquad \frac{kd}{4} = \mathbf{0.07766}$$
           </div>
-          <div style="width:410px; font-size:18px; color:#475569;">Outer impedance scale and small-argument logarithm input.</div>
+          <div style="width:410px; font-size:16.5px; color:#475569;">Outer impedance scale and small-argument logarithm input.</div>
         </div>
-        <div class="step-item dimmed anim">
-          <div style="flex:1; font-size:24px;">
+        <div class="step-item revealed anim" style="padding:12px 22px;">
+          <div style="flex:1; font-size:22px;">
             $$\mathbf{4)}\quad \ln(0.07766) + 0.5772 = -2.5554 + 0.5772 = \mathbf{-1.9782}$$
           </div>
-          <div style="width:410px; font-size:18px; color:#0E1C36; font-weight:700;">Since 0.07766 is below 1, the bracket remains negative.</div>
+          <div style="width:410px; font-size:16.5px; color:#0E1C36; font-weight:700;">Since 0.07766 is below 1, the bracket remains negative.</div>
+        </div>
+        <div class="grid-3 anim" style="margin-top:4px;">
+          <div class="card accent-blue" style="padding:14px 18px;">
+            <div class="card-label blue" style="margin-bottom:4px;">1. Unit Consistency</div>
+            <p style="font-size:15.5px; color:#384963; line-height:1.45;">Using c = 3×10¹⁰ cm/s keeps λ₀, d, and h in centimeters with no unit conversion errors.</p>
+          </div>
+          <div class="card accent-copper" style="padding:14px 18px;">
+            <div class="card-label copper" style="margin-bottom:4px;">2. Negative Logarithm</div>
+            <p style="font-size:15.5px; color:#384963; line-height:1.45;">Since kd / 4 = 0.07766 is far smaller than 1, ln(0.07766) = −2.5554 keeps the bracket negative.</p>
+          </div>
+          <div class="card accent-green" style="padding:14px 18px;">
+            <div class="card-label green" style="margin-bottom:4px;">3. Double Negative</div>
+            <p style="font-size:15.5px; color:#384963; line-height:1.45;">Multiplying the leading minus sign by −1.9782 yields positive inductive reactance +39.15 Ω.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -259,18 +284,19 @@
 
         <div class="grid-2-eq anim">
           <div class="card accent-copper">
-            <div class="card-label copper">Why +j39.15 Ω Matters at 10 GHz</div>
+            <div class="card-label copper">Sign Verification Check</div>
             <ul class="en-list">
-              <li>Uncancelled probe inductance shifts the patch resonant frequency downward.</li>
-              <li>Thick high-frequency substrates make feed reactance a primary design parameter.</li>
+              <li>Omitting the leading negative sign gives −39.15 Ω, which falsely implies capacitive reactance.</li>
+              <li>The positive result (+j39.15 Ω) physically confirms inductive behavior across the substrate.</li>
+              <li>At 10 GHz, 39.15 Ω significantly detunes resonance if left uncompensated.</li>
             </ul>
           </div>
-          <div class="card accent-green">
-            <div class="card-label green">Practical Engineering Fixes</div>
+          <div class="card accent-blue">
+            <div class="card-label blue">Practical Compensation Methods</div>
             <ul class="en-list">
-              <li>Add a series capacitor or concentric annular gap around the feed pin.</li>
-              <li>Trim patch length L slightly to generate canceling capacitive reactance (−j39.15 Ω).</li>
-              <li>All-planar alternative without vertical pins: Inset Feed (Problem 14.14).</li>
+              <li>Introduce a series capacitor (or etch a narrow annular gap around the feed pin).</li>
+              <li>Slightly trim patch length L to add equal capacitive reactance (−j39.15 Ω).</li>
+              <li>For an all-planar matching approach without vertical pins, see Inset Feed (Problem 14.14).</li>
             </ul>
           </div>
         </div>
@@ -291,11 +317,15 @@
           <div style="position:relative; flex:1; min-height:0; display:flex;">
             <div class="view-tabs on-light" data-pane-group="s7">
               <button class="view-tab-btn active" data-pane-target="s7-live">Curve + Cutout</button>
-              <button class="view-tab-btn" data-pane-target="s7-fig">Fig. 3 Blueprint</button>
+              <button class="view-tab-btn" data-pane-target="s7-fig3">Fig. 3 Blueprint</button>
+              <button class="view-tab-btn" data-pane-target="s7-fig2">Fig. 2 Fringing</button>
             </div>
             <canvas id="lab-s7-canvas" style="flex:1; cursor:crosshair;"></canvas>
-            <div id="s7-fig" class="diagram-overlay">
+            <div id="s7-fig3" class="diagram-overlay">
               <img src="./diagrams/diag_14_14_inset.png" alt="Inset Feed Matching Profile and Carved Patch" />
+            </div>
+            <div id="s7-fig2" class="diagram-overlay">
+              <img src="./diagrams/diag_14_14_fringing.png" alt="Microstrip Fringing Fields Schematic" />
             </div>
           </div>
           <div id="lab-s7-readout" class="stage-controls light-bar" style="text-align:center; font-size:19px;">
@@ -339,27 +369,39 @@
           $$\frac{W_0}{h} = \frac{0.2984}{0.1575} = 1.8946 > 1 \;\;\Longrightarrow\;\; \varepsilon_{reff} = \frac{\varepsilon_r + 1}{2} + \frac{\varepsilon_r - 1}{2}\!\left(1 + 12\,\frac{h}{W_0}\right)^{-1/2} = \mathbf{1.8216}$$
         </div>
 
-        <div class="stage-3d anim" style="flex:1;">
-          <div class="canvas-wrap">
-            <span class="spec-tag">Air (ε = 1.0) · RT/duroid 5880 (εᵣ = 2.2)</span>
-            <div class="view-tabs on-dark" data-pane-group="s8">
-              <button class="view-tab-btn active" data-pane-target="s8-3d">3D Fields</button>
-              <button class="view-tab-btn" data-pane-target="s8-fig">Fig. 2 Schematic</button>
+        <div class="grid-2 anim" style="flex:1;">
+          <div class="stage-3d">
+            <div class="canvas-wrap">
+              <span class="spec-tag">Air (ε = 1.0) · RT/duroid 5880 (εᵣ = 2.2)</span>
+              <div class="view-tabs on-dark" data-pane-group="s8">
+                <button class="view-tab-btn active" data-pane-target="s8-fig">Fig. 2 Schematic</button>
+                <button class="view-tab-btn" data-pane-target="s8-3d">3D Fields</button>
+              </div>
+              <canvas id="lab-s8-3d"></canvas>
+              <div id="s8-fig" class="diagram-overlay show">
+                <img src="./diagrams/diag_14_14_fringing.png" alt="Microstrip Fringing Fields Schematic" />
+              </div>
             </div>
-            <canvas id="lab-s8-3d"></canvas>
-            <div id="s8-fig" class="diagram-overlay">
-              <img src="./diagrams/diag_14_14_fringing.png" alt="Microstrip Fringing Fields Schematic" />
+            <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+              <div id="lab-s8-hint" style="font-size:15px; color:#E2E8F0; flex:1;">
+                Combined air and substrate fields yield ε_reff = 1.8216 (between 1.0 and 2.2).
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-dark-tab active-tab" data-fringe="both">Both</button>
+                <button class="btn-dark-tab" data-fringe="air">Air</button>
+                <button class="btn-dark-tab" data-fringe="sub">Substrate</button>
+              </div>
             </div>
           </div>
-          <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:18px;">
-            <div id="lab-s8-hint" style="font-size:17px; color:#E2E8F0; flex:1;">
-              Combined air and substrate fields produce effective dielectric constant ε_reff = 1.8216 (strictly between 1.0 and 2.2).
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn-dark-tab active-tab" data-fringe="both">Both</button>
-              <button class="btn-dark-tab" data-fringe="air">Air (ε = 1.0)</button>
-              <button class="btn-dark-tab" data-fringe="sub">Substrate (εᵣ = 2.2)</button>
-            </div>
+
+          <div class="card accent-green" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-label green">Physical Verification and Curriculum Link</div>
+            <ul class="en-list" style="font-size:18.5px; gap:14px;">
+              <li>Because W₀ / h = 1.8946 &gt; 1, the microstrip feed obeys the wide-line formulation.</li>
+              <li>Electric field lines split between air (ε = 1.0) and substrate (εᵣ = 2.2), bounding ε_reff strictly between 1.0 and 2.2.</li>
+              <li>Computed value ε_reff = 1.8216 confirms most field energy remains confined inside the substrate.</li>
+              <li>This derivation directly covers the core microstrip equations of Balanis Problems 14.1 and 14.2.</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -380,20 +422,35 @@
           $$Z_c = \frac{120\pi}{\sqrt{\varepsilon_{reff}}\left[\dfrac{W_0}{h} + 1.393 + 0.667\ln\!\left(\dfrac{W_0}{h} + 1.444\right)\right]} = \frac{376.991}{1.3497 \times 4.0917} = \mathbf{68.27\;\Omega}$$
         </div>
 
-        <div class="anim" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-outline active-tab" data-zc-part="num">1. Numerator (120π)</button>
-          <button class="btn btn-outline" data-zc-part="eps">2. Permittivity Root (√1.8216)</button>
-          <button class="btn btn-outline" data-zc-part="br">3. Geometry Bracket (4.0917)</button>
-          <button class="btn btn-outline" data-zc-part="res">4. Result (68.27 Ω)</button>
+        <div class="grid-3 anim">
+          <div class="card accent-blue" style="text-align:center;">
+            <div class="card-label blue">Numerator</div>
+            <div style="font-size:32px; font-weight:700; color:#0E1C36; margin:10px 0;">120π = 376.991 Ω</div>
+            <p style="font-size:16.5px; color:#475569;">Free-space intrinsic impedance η₀</p>
+          </div>
+          <div class="card accent-copper" style="text-align:center;">
+            <div class="card-label copper">Denominator</div>
+            <div style="font-size:32px; font-weight:700; color:#0E1C36; margin:10px 0;">1.3497 × 4.0917</div>
+            <p style="font-size:16.5px; color:#475569;">√1.8216 × [1.8946 + 1.393 + 0.8041] = 5.5226</p>
+          </div>
+          <div class="card accent-green tint-green" style="text-align:center;">
+            <div class="card-label green">Feed Impedance Z_c</div>
+            <div style="font-size:38px; font-weight:700; color:#14532D; margin:6px 0;">68.27 Ω</div>
+            <p style="font-size:16.5px; color:#14532D; font-weight:600;">Exact target impedance to match inside patch</p>
+          </div>
         </div>
 
-        <div class="card accent-green tint-green anim" style="text-align:center; padding:28px;">
-          <div id="zc-inspector-msg" style="font-size:24px; font-weight:700; color:#14532D;">
+        <div class="anim" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-outline active-tab" data-zc-part="num" style="padding:8px 16px; font-size:15px;">1. Numerator (120π)</button>
+          <button class="btn btn-outline" data-zc-part="eps" style="padding:8px 16px; font-size:15px;">2. Permittivity Root (√1.8216)</button>
+          <button class="btn btn-outline" data-zc-part="br" style="padding:8px 16px; font-size:15px;">3. Geometry Bracket (4.0917)</button>
+          <button class="btn btn-outline" data-zc-part="res" style="padding:8px 16px; font-size:15px;">4. Result (68.27 Ω)</button>
+        </div>
+
+        <div class="card accent-blue anim" style="text-align:center; padding:16px 24px;">
+          <div id="zc-inspector-msg" style="font-size:20px; font-weight:700; color:#0E1C36;">
             Numerator: Free-space intrinsic impedance 120π = 376.991 Ω.
           </div>
-          <p style="font-size:18px; color:#384963; margin-top:12px;">
-            This exact sequence covers microstrip line analysis (Problems 14.1 and 14.2) before matching the patch.
-          </p>
         </div>
       </div>
     </section>
@@ -420,11 +477,11 @@
             <p style="font-size:18.5px; color:#475569; text-align:center;">Required impedance reduction ratio from edge to inset.</p>
           </div>
           <div class="card accent-green" style="display:flex; flex-direction:column; justify-content:center;">
-            <div class="card-label green">Step 3B | Take Square Root</div>
+            <div class="card-label green">Step 3B | Square Root &amp; Inverse Cosine</div>
             <div style="text-align:center; font-size:28px; margin:20px 0;">
               $$\cos\!\left(\frac{\pi}{L}\,y_0\right) = \sqrt{0.4478} = \mathbf{0.6692}$$
             </div>
-            <p style="font-size:18.5px; color:#475569; text-align:center;">Next step converts arccos(0.6692) cleanly into radians.</p>
+            <p style="font-size:18.5px; color:#475569; text-align:center;">Inverse cosine yields electrical angle 48.0° = 0.8377 rad.</p>
           </div>
         </div>
       </div>
@@ -488,13 +545,13 @@
           <div class="canvas-wrap">
             <span class="spec-tag">Edge-Launch SMA · Z_c = 68.27 Ω</span>
             <div class="view-tabs on-dark" data-pane-group="s12">
-              <button class="view-tab-btn active" data-pane-target="s12-3d">3D Hardware</button>
-              <button class="view-tab-btn" data-pane-target="s12-cmp">Before vs. After</button>
+              <button class="view-tab-btn active" data-pane-target="s12-cmp">Before vs. After</button>
+              <button class="view-tab-btn" data-pane-target="s12-3d">3D Hardware</button>
             </div>
             <canvas id="lab-s12-3d"></canvas>
             <canvas id="actor-s12" class="stick-actor-overlay"></canvas>
-            <div id="s12-cmp" class="diagram-overlay" style="padding:26px;">
-              <div class="grid-2-eq" style="width:100%; height:100%; max-height:360px;">
+            <div id="s12-cmp" class="diagram-overlay show" style="padding:26px;">
+              <div class="grid-2-eq" style="width:100%; height:100%; max-height:380px;">
                 <div class="card accent-red tint-red" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:14px;">
                   <div class="card-label red" style="margin:0;">Before Inset  |  Edge Feed (y = 0)</div>
                   <div style="font-size:44px; font-weight:700; color:#0E1C36;">152.44 Ω ≠ 68.27 Ω</div>
@@ -607,15 +664,26 @@
         <div class="math-card compact anim">
           $$s = \frac{3\lambda}{8} \;\Longrightarrow\; d_m = \sqrt{3\,l\,\lambda} \;\Longrightarrow\; \varepsilon_{ap} = \mathbf{52.2\%}\;(0.522), \qquad D_c = \varepsilon_{ap}\left(\frac{\pi d_m}{\lambda}\right)^2$$
         </div>
-        <div class="stage-light anim" style="flex:1;">
-          <canvas id="lab-s14-canvas" style="flex:1;"></canvas>
-          <div class="stage-controls light-bar">
-            <div class="control-row" style="margin:0;">
-              <label style="min-width:165px;">Slanted Length l:</label>
-              <input id="slider-horn-l" class="slider" type="range" min="9.5" max="30.0" step="0.01" value="19.41" />
-              <button id="btn-horn-opt" class="btn btn-emerald" style="font-size:15.5px; padding:8px 18px;">Optimum Length (19.41 cm)</button>
+        <div class="grid-2 anim" style="flex:1;">
+          <div class="stage-light">
+            <canvas id="lab-s14-canvas" style="flex:1;"></canvas>
+            <div class="stage-controls light-bar">
+              <div class="control-row" style="margin:0;">
+                <label style="min-width:150px;">Slanted Length l:</label>
+                <input id="slider-horn-l" class="slider" type="range" min="9.5" max="30.0" step="0.01" value="19.41" />
+                <button id="btn-horn-opt" class="btn btn-emerald" style="font-size:14.5px; padding:7px 14px;">Optimum (19.41 cm)</button>
+              </div>
+              <div id="lab-s14-status" style="text-align:center; font-size:16.5px; margin-top:8px;"></div>
             </div>
-            <div id="lab-s14-status" style="text-align:center; font-size:18px; margin-top:8px;"></div>
+          </div>
+
+          <div class="card accent-green" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-label green">Why Optimum Aperture Efficiency Locks at 52.2%</div>
+            <ul class="en-list" style="font-size:18px; gap:14px;">
+              <li>For a fixed slanted length l, maximum directivity occurs when the rim path difference satisfies s = 3λ / 8, giving dₘ = √(3lλ).</li>
+              <li>At this optimum geometry, non-uniform aperture illumination and residual spherical phase curvature fix εₐₚ = 0.522 (52.2%).</li>
+              <li>Always substitute linear directivity D_c = 100 (rather than 20 dB) into D_c = εₐₚ (πdₘ / λ)².</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -680,12 +748,12 @@
           <div class="canvas-wrap">
             <span class="spec-tag">X-Band Conical Horn · dₘ = 13.22 cm · l = 19.41 cm</span>
             <div class="view-tabs on-dark" data-pane-group="s16">
-              <button class="view-tab-btn active" data-pane-target="s16-3d">3D Horn</button>
-              <button class="view-tab-btn" data-pane-target="s16-fig">Fig. 5 CAD</button>
+              <button class="view-tab-btn active" data-pane-target="s16-fig">Fig. 5 CAD</button>
+              <button class="view-tab-btn" data-pane-target="s16-3d">3D Horn</button>
             </div>
             <canvas id="lab-s16-3d"></canvas>
             <canvas id="actor-s16" class="stick-actor-overlay"></canvas>
-            <div id="s16-fig" class="diagram-overlay">
+            <div id="s16-fig" class="diagram-overlay show">
               <img src="./diagrams/diag_13_27_cad.png" alt="Optimum Conical Horn CAD Geometry Fig. 5" />
             </div>
           </div>
@@ -703,20 +771,20 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:18px;">
-          <div class="math-card compact anim">
-            <div class="card-label blue" style="text-align:left;">Right-Triangle Trigonometry</div>
-            $$\sin(\psi_c) = \frac{d_m / 2}{l} = \frac{13.217}{2 \times 19.41} = 0.3405$$
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="math-card compact anim" style="padding:14px 20px;">
+            <div class="card-label blue" style="text-align:left; margin-bottom:4px;">Right-Triangle Trigonometry</div>
+            $$\sin(\psi_c) = \frac{d_m / 2}{l} = \frac{13.217}{2 \times 19.41} = 0.3405 \;\Longrightarrow\; \psi_c = 19.91^\circ \;\Longrightarrow\; \mathbf{2\psi_c = 39.81^\circ}$$
           </div>
-          <div class="math-card mint compact anim">
-            $$\psi_c = 19.91^\circ \;\;\Longrightarrow\;\; \mathbf{2\psi_c = 39.81^\circ}$$
-          </div>
-          <div class="card navy-panel accent-copper anim" style="flex:1;">
-            <div class="card-label gold">Final Design Summary (10 GHz)</div>
-            <ul class="en-list">
+          <div class="card accent-green anim" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-label green">Complete Conical Horn Specs</div>
+            <ul class="en-list" style="color:#0E1C36; font-weight:600; font-size:18.5px; gap:11px;">
+              <li>Operating wavelength: λ = 3.0 cm (10 GHz)</li>
+              <li>Target directivity: D_c = 20 dB (100×)</li>
               <li>Aperture diameter: dₘ = 13.22 cm (4.41 λ)</li>
-              <li>Slanted length: l = 19.41 cm (6.47 λ)</li>
-              <li>Total flare angle: 2ψc = 39.81° (20 dB gain)</li>
+              <li>Slanted horn length: l = 19.41 cm (6.47 λ)</li>
+              <li>Half-flare angle: ψc = 19.91°</li>
+              <li>Total flare angle: 2ψc = 39.81°</li>
             </ul>
           </div>
         </div>
