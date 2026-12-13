@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Microstrip &amp; Horn Antennas | 10 GHz Interactive 3D Presentation</title>
+  <title>Microstrip &amp; Horn Antennas | 10 GHz Design Study</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E1C36'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2360A5FA' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23E2984B'/%3E%3C/svg%3E" />
 </head>
 <body>
@@ -28,7 +28,7 @@
           Microstrip &amp;<br/><span style="color:#60A5FA;">Horn Antennas</span>
         </h1>
         <p class="anim" style="font-size:24px; color:#CBD5E1; line-height:1.52; max-width:860px; margin-bottom:44px;">
-          Interactive 3D analytical study at 10 GHz covering probe feed inductance, planar inset impedance matching, and optimum conical horn synthesis.
+          Analytical study at 10 GHz covering coaxial probe feed inductance, planar inset impedance matching, and optimum conical horn synthesis.
         </p>
 
         <div class="grid-3 anim" style="max-width:1020px; margin-bottom:38px;">
@@ -60,7 +60,7 @@
          ==================================================================== -->
     <section class="slide">
       <div class="slide-top">
-        <span class="kicker"><span class="dot"></span><strong>Visual Inspiration</strong> &nbsp;|&nbsp; Stickman vs. Maths</span>
+        <span class="kicker"><span class="dot"></span><strong>Opening Reference</strong> &nbsp;|&nbsp; Stickman vs. Maths</span>
         <span class="freq-pill">HD 60 FPS</span>
       </div>
       <h2 class="slide-title anim">Opening Animation: Stickman vs. Maths</h2>
@@ -72,7 +72,7 @@
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div style="font-size:17px; color:#66758F;">
-            Motion choreography reference inspiring the kinetic stickman transitions across our three 10 GHz problems.
+            C. A. Balanis Chapters 13 &amp; 14  |  10 GHz Problem Set Overview
           </div>
           <button class="btn btn-primary" onclick="const v=document.getElementById('intro-video'); v.requestFullscreen && v.requestFullscreen(); v.play();">
             Play Fullscreen
@@ -87,19 +87,27 @@
     <section class="slide">
       <div class="slide-top">
         <span class="kicker"><span class="dot"></span><strong>Problem 14.38</strong> &nbsp;|&nbsp; Coaxial Probe Feed</span>
-        <span class="freq-pill">Interactive 3D Model</span>
+        <span class="freq-pill">RT/duroid 5880 · 10 GHz</span>
       </div>
       <h2 class="slide-title anim">
         Why a 1 mm Copper Probe Behaves as a Series Inductor
-        <span class="slide-subtitle">Drag to rotate the 3D cross-section and adjust substrate height h or pin diameter d live</span>
+        <span class="slide-subtitle">Rogers RT/duroid 5880 (εᵣ = 2.2, h = 0.1575 cm) with bottom-mount 4-bolt SMA bulkhead feed</span>
       </h2>
       <div class="slide-body grid-2">
         <div class="stage-3d anim">
           <div class="canvas-wrap">
-            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT</span>
+            <span class="spec-tag">RT/duroid 5880 · 4-Bolt SMA</span>
             <canvas id="lab-1438-3d"></canvas>
           </div>
           <div class="stage-controls">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:13.5px; font-weight:700; color:#94A3B8; letter-spacing:0.04em; text-transform:uppercase;">Assembly View</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-dark-tab active-tab" data-probe-mode="cutaway">Cutaway</button>
+                <button class="btn-dark-tab" data-probe-mode="coil">Inductor Model</button>
+                <button class="btn-dark-tab" data-probe-mode="solid">Solid PCB</button>
+              </div>
+            </div>
             <div class="control-row">
               <label>Substrate h:</label>
               <input id="slider-h" class="slider" type="range" min="0.08" max="0.32" step="0.0025" value="0.1575" />
@@ -186,7 +194,7 @@
     <section class="slide">
       <div class="slide-top">
         <span class="kicker"><span class="dot"></span><strong>Problem 14.38</strong> &nbsp;|&nbsp; Numerical Evaluation</span>
-        <span class="freq-pill">Click Steps to Reveal</span>
+        <span class="freq-pill">f = 10 GHz · εᵣ = 2.2</span>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <h2 class="slide-title anim" style="margin:0;">Four-Step Substitution at 10 GHz</h2>
@@ -264,14 +272,14 @@
     <section class="slide">
       <div class="slide-top">
         <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Microstrip Inset Feed</span>
-        <span class="freq-pill">Hover Curve Live</span>
+        <span class="freq-pill">L = 0.9068 cm · R_in(0) = 152.44 Ω</span>
       </div>
       <h2 class="slide-title anim">Inset Feed Principle: Input Resistance Along Patch Length</h2>
       <div class="slide-body grid-2">
         <div class="stage-light anim">
           <canvas id="lab-s7-canvas" style="flex:1; cursor:crosshair;"></canvas>
           <div id="lab-s7-readout" class="stage-controls light-bar" style="text-align:center; font-size:19px;">
-            Hover horizontally across the curve to sample input resistance R_in(y).
+            Position y = <strong>0.0000 cm</strong> &nbsp;|&nbsp; Input Resistance R_in(y) = <strong>152.44 Ω</strong>
           </div>
         </div>
 
@@ -303,7 +311,7 @@
     <section class="slide">
       <div class="slide-top">
         <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Step 1</span>
-        <span class="freq-pill">Interactive 3D Fringing Fields</span>
+        <span class="freq-pill">W₀/h = 1.8946 · ε_reff = 1.8216</span>
       </div>
       <h2 class="slide-title anim">Wide-Line Check and Effective Dielectric Constant (ε_reff)</h2>
       <div class="slide-body">
@@ -313,17 +321,17 @@
 
         <div class="stage-3d anim" style="flex:1;">
           <div class="canvas-wrap">
-            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT  |  AIR (AMBER) vs SUBSTRATE (BLUE)</span>
+            <span class="spec-tag">Air (ε = 1.0) · RT/duroid 5880 (εᵣ = 2.2)</span>
             <canvas id="lab-s8-3d"></canvas>
           </div>
           <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:18px;">
             <div id="lab-s8-hint" style="font-size:17px; color:#E2E8F0; flex:1;">
               Combined air and substrate fields produce effective dielectric constant ε_reff = 1.8216 (strictly between 1.0 and 2.2).
             </div>
-            <div style="display:flex; gap:10px;">
-              <button class="btn btn-outline active-tab" data-fringe="both" style="font-size:14.5px; padding:8px 14px;">Both</button>
-              <button class="btn btn-outline" data-fringe="air" style="font-size:14.5px; padding:8px 14px;">Air (ε = 1.0)</button>
-              <button class="btn btn-outline" data-fringe="sub" style="font-size:14.5px; padding:8px 14px;">Substrate (εᵣ = 2.2)</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-dark-tab active-tab" data-fringe="both">Both</button>
+              <button class="btn-dark-tab" data-fringe="air">Air (ε = 1.0)</button>
+              <button class="btn-dark-tab" data-fringe="sub">Substrate (εᵣ = 2.2)</button>
             </div>
           </div>
         </div>
@@ -411,7 +419,7 @@
 
         <div class="card anim" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-size:22px; font-weight:700; color:#0E1C36;">Toggle Angle Units Inside (L / π) Formula:</div>
+            <div style="font-size:22px; font-weight:700; color:#0E1C36;">Angle Unit Basis Inside (L / π) Formula:</div>
             <div style="display:flex; gap:12px;">
               <button id="btn-mode-deg" class="btn btn-outline">Degrees (48.0°)</button>
               <button id="btn-mode-rad" class="btn btn-outline active-tab">Radians (0.8377 rad)</button>
@@ -438,23 +446,27 @@
          ==================================================================== -->
     <section class="slide">
       <div class="slide-top">
-        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Interactive 3D Inset Simulator</span>
-        <span class="freq-pill">Drag Inset Depth y₀</span>
+        <span class="kicker"><span class="dot"></span><strong>Problem 14.14</strong> &nbsp;|&nbsp; Impedance Matching</span>
+        <span class="freq-pill">RT/duroid 5880 · Edge-Launch SMA</span>
       </div>
-      <h2 class="slide-title anim">Live 3D Inset Carving: Eliminating Reflection at y₀ = 0.2418 cm</h2>
+      <h2 class="slide-title anim">Inset Feed Geometry and Reflection Cancellation (y₀ = 0.2418 cm)</h2>
       <div class="slide-body">
         <div class="stage-3d anim" style="flex:1;">
           <div class="canvas-wrap">
-            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT  |  WATCH RED REFLECTED WAVE VANISH</span>
+            <span class="spec-tag">Edge-Launch SMA · Z_c = 68.27 Ω</span>
             <canvas id="lab-s12-3d"></canvas>
           </div>
           <div class="stage-controls" style="display:flex; flex-direction:column; gap:10px;">
             <div class="control-row" style="margin:0;">
-              <label style="min-width:165px;">Inset Depth y₀:</label>
-              <input id="slider-y0" class="slider" type="range" min="0" max="0.44" step="0.002" value="0" />
-              <button id="btn-y0-snap" class="btn btn-emerald" style="font-size:15.5px; padding:8px 18px;">Snap to y₀ = 0.2418 cm</button>
+              <label style="min-width:155px;">Inset Depth y₀:</label>
+              <input id="slider-y0" class="slider" type="range" min="0" max="0.44" step="0.0002" value="0" />
+              <button id="btn-y0-snap" class="btn btn-emerald" style="font-size:15px; padding:8px 16px;">Match y₀ = 0.2418 cm</button>
+              <div style="display:flex; gap:6px; margin-left:6px;">
+                <button class="btn-dark-tab active-tab" data-inset-view="iso">Isometric</button>
+                <button class="btn-dark-tab" data-inset-view="top">Top PCB</button>
+              </div>
             </div>
-            <div id="lab-s12-stats" style="display:flex; justify-content:space-around; font-size:21px; padding-top:4px;"></div>
+            <div id="lab-s12-stats" style="display:flex; justify-content:space-around; font-size:20px; padding-top:4px;"></div>
           </div>
         </div>
       </div>
@@ -500,7 +512,7 @@
     <section class="slide">
       <div class="slide-top">
         <span class="kicker"><span class="dot"></span><strong>Problem 13.27</strong> &nbsp;|&nbsp; Phase-Error Trade-Off</span>
-        <span class="freq-pill">Drag Slanted Length l</span>
+        <span class="freq-pill">dₘ = 13.22 cm · λ = 3.0 cm</span>
       </div>
       <h2 class="slide-title anim">Quadratic Phase Error and Optimum Efficiency (52.2%)</h2>
       <div class="slide-body">
@@ -512,7 +524,7 @@
           <div class="stage-controls light-bar">
             <div class="control-row" style="margin:0;">
               <label style="min-width:165px;">Slanted Length l:</label>
-              <input id="slider-horn-l" class="slider" type="range" min="9.5" max="30.0" step="0.2" value="19.41" />
+              <input id="slider-horn-l" class="slider" type="range" min="9.5" max="30.0" step="0.01" value="19.41" />
               <button id="btn-horn-opt" class="btn btn-emerald" style="font-size:15.5px; padding:8px 18px;">Optimum Length (19.41 cm)</button>
             </div>
             <div id="lab-s14-status" style="text-align:center; font-size:18px; margin-top:8px;"></div>
@@ -571,15 +583,27 @@
          ==================================================================== -->
     <section class="slide">
       <div class="slide-top">
-        <span class="kicker"><span class="dot"></span><strong>Problem 13.27</strong> &nbsp;|&nbsp; 3D CAD Model &amp; Flare Angle</span>
-        <span class="freq-pill">Interactive 3D Bronze Horn</span>
+        <span class="kicker"><span class="dot"></span><strong>Problem 13.27</strong> &nbsp;|&nbsp; Aperture &amp; Flare Geometry</span>
+        <span class="freq-pill">WR-90 · UG-39/U Flange · 20 dB</span>
       </div>
-      <h2 class="slide-title anim">3D Conical Horn Geometry and Total Flare Angle (2ψc = 39.81°)</h2>
+      <h2 class="slide-title anim">Conical Horn Geometry and Total Flare Angle (2ψc = 39.81°)</h2>
       <div class="slide-body grid-2">
         <div class="stage-3d anim">
           <div class="canvas-wrap">
-            <span class="orbit-pill">3D VIEW  |  DRAG TO ORBIT  |  dₘ = 13.22 cm  |  l = 19.41 cm</span>
+            <span class="spec-tag">X-Band Conical Horn · dₘ = 13.22 cm · l = 19.41 cm</span>
             <canvas id="lab-s16-3d"></canvas>
+          </div>
+          <div class="stage-controls" style="display:flex; justify-content:space-between; align-items:center; gap:14px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:13px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.04em;">RF Field</span>
+              <button class="btn-dark-tab active-tab" data-horn-rf="waves">Wavefronts</button>
+              <button class="btn-dark-tab" data-horn-rf="pattern">3D Gain Pattern</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:13px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.04em;">Body</span>
+              <button class="btn-dark-tab active-tab" data-horn-finish="anodized">Anodized</button>
+              <button class="btn-dark-tab" data-horn-finish="brass">Brass</button>
+            </div>
           </div>
         </div>
 
@@ -609,7 +633,7 @@
     <section class="slide">
       <div class="slide-top">
         <span class="kicker"><span class="dot"></span><strong>Engineering Synthesis</strong> &nbsp;|&nbsp; 10 GHz Comparison</span>
-        <span class="freq-pill">Click Any Card</span>
+        <span class="freq-pill">10 GHz Summary</span>
       </div>
       <h2 class="slide-title anim">Complete 10 GHz Comparison: Patch vs. Conical Horn</h2>
       <div class="slide-body">
@@ -656,7 +680,7 @@
 
         <div class="card navy-panel anim" style="padding:22px 28px;">
           <div id="syn-detail-bar" style="font-size:20px; font-weight:600; color:#F0C475; text-align:center;">
-            Select any of the three cards above to summarize its engineering selection criteria.
+            All three designs operate at 10 GHz (λ₀ = 3.0 cm), spanning compact planar patches to 20 dB waveguide horns.
           </div>
         </div>
       </div>
@@ -695,6 +719,10 @@
         <span id="slide-counter" class="nav-meta" style="margin-right:10px;">01 / 18</span>
         <button class="nav-icon-btn" id="btn-prev" title="Previous">&#8249;</button>
         <button class="nav-icon-btn" id="btn-next" title="Next">&#8250;</button>
+        <button class="nav-icon-btn" id="btn-sound" title="Sound (M)" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <svg id="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
         <button class="nav-icon-btn" id="btn-fs" title="Fullscreen">&#x26F6;</button>
       </div>
     </div>

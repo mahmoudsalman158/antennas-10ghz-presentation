@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { createThreeScenes } from './threeScenes.js';
 import { StickmanTransitionDirector, initBonusFinale } from './stickmanTransitions.js';
 import { initInteractiveControls } from './interactiveControls.js';
+import { soundFX } from './soundEngine.js';
 
 const stage = document.getElementById('deck-stage');
 const slides = Array.from(document.querySelectorAll('.slide'));
@@ -24,14 +25,14 @@ function fitViewport() {
 window.addEventListener('resize', fitViewport);
 fitViewport();
 
-function animateSlideEntrance(slideEl) {
+function animateSlideEntrance(slideEl, delay = 0) {
   const items = slideEl.querySelectorAll('.anim');
   if (!items.length) return;
   gsap.killTweensOf(items);
   gsap.fromTo(
     items,
-    { opacity: 0, y: 22 },
-    { opacity: 1, y: 0, duration: 0.58, stagger: 0.075, ease: 'power3.out', clearProps: 'transform' }
+    { opacity: 0, y: 18 },
+    { opacity: 1, y: 0, duration: 0.44, delay, stagger: 0.045, ease: 'power3.out', clearProps: 'transform,opacity' }
   );
 }
 
@@ -52,16 +53,41 @@ function goTo(targetIdx) {
   const toEl = slides[targetIdx];
   current = targetIdx;
   updateChrome(current);
-  director.run(fromEl, toEl, transIdx, dir, () => {
-    animateSlideEntrance(toEl);
-  });
+  soundFX.play(dir > 0 && targetIdx % 2 === 1 ? 'paper' : 'air');
+  gsap.set(toEl.querySelectorAll('.anim'), { opacity: 0, y: 18 });
+  animateSlideEntrance(toEl, 0.36);
+  director.run(fromEl, toEl, transIdx, dir, () => {});
 }
 
 window.DeckGo = goTo;
 
+const btnSound = document.getElementById('btn-sound');
+const iconSoundOn = document.getElementById('icon-sound-on');
+const iconSoundOff = document.getElementById('icon-sound-off');
+function syncSoundIcon(enabled) {
+  if (iconSoundOn) iconSoundOn.style.display = enabled ? 'block' : 'none';
+  if (iconSoundOff) iconSoundOff.style.display = enabled ? 'none' : 'block';
+  if (btnSound) btnSound.style.opacity = enabled ? '1' : '0.58';
+}
+if (btnSound) {
+  btnSound.addEventListener('click', () => {
+    syncSoundIcon(soundFX.toggle());
+  });
+}
+
+const progressTrack = document.getElementById('progress-track');
+if (progressTrack) {
+  progressTrack.addEventListener('click', (e) => {
+    const rect = progressTrack.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
+    goTo(Math.floor(ratio * total));
+  });
+}
+
 document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
 document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
 document.getElementById('btn-fs').addEventListener('click', () => {
+  soundFX.play('click', 0.85);
   if (!document.fullscreenElement) document.documentElement.requestFullscreen();
   else document.exitFullscreen();
 });
@@ -78,6 +104,8 @@ window.addEventListener('keydown', (e) => {
     goTo(0);
   } else if (e.key === 'End') {
     goTo(total - 1);
+  } else if (e.key === 'm' || e.key === 'M') {
+    syncSoundIcon(soundFX.toggle());
   }
 });
 

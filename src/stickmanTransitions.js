@@ -5,6 +5,8 @@
  * ============================================================================
  */
 
+import { soundFX } from './soundEngine.js';
+
 const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
@@ -434,6 +436,7 @@ export function initBonusFinale(getActiveSlideIndex) {
 
   btnNo.addEventListener('click', () => {
     if (celebrating) return;
+    soundFX.play('pop');
     noClicks++;
     if (noClicks === 1) {
       btnNo.style.left = '18%'; btnNo.style.top = '68%';
@@ -461,6 +464,7 @@ export function initBonusFinale(getActiveSlideIndex) {
   });
 
   btnYes.addEventListener('click', () => {
+    soundFX.play('lock');
     celebrating = true;
     btnNo.style.opacity = '0'; btnNo.style.pointerEvents = 'none';
     btnYes.classList.add('centered');
@@ -473,6 +477,7 @@ export function initBonusFinale(getActiveSlideIndex) {
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
+      soundFX.play('click');
       noClicks = 0; celebrating = false; confetti = [];
       btnNo.style.left = '50%'; btnNo.style.top = '47%';
       btnNo.style.transform = 'translate(22%, -50%)';

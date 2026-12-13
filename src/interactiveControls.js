@@ -5,6 +5,7 @@
  * ============================================================================
  */
 import katex from 'katex';
+import { soundFX } from './soundEngine.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -34,15 +35,27 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
       renderTex(readEq, String.raw`X_f = -\frac{\eta_0 h}{\lambda_0}\left[\ln\!\left(\frac{kd}{4}\right)+0.5772\right] = \mathbf{+j${xf.toFixed(2)}\;\Omega}`);
       if (threeCtrl.updateProbe3D) threeCtrl.updateProbe3D(h, d);
     };
-    sliderH.addEventListener('input', sync);
-    sliderD.addEventListener('input', sync);
+    sliderH.addEventListener('input', () => { soundFX.play('tick'); sync(); });
+    sliderD.addEventListener('input', () => { soundFX.play('tick'); sync(); });
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
+        soundFX.play('lock');
         sliderH.value = '0.1575'; sliderD.value = '0.100'; sync();
       });
     }
     sync();
   }
+
+  // Slide 3: 3D Hardware Assembly View Toggles (Cutaway / Inductor Model / Solid PCB)
+  const probeModeBtns = document.querySelectorAll('[data-probe-mode]');
+  probeModeBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      probeModeBtns.forEach((x) => x.classList.remove('active-tab'));
+      b.classList.add('active-tab');
+      soundFX.play('click');
+      if (threeCtrl.setProbeMode) threeCtrl.setProbeMode(b.dataset.probeMode);
+    });
+  });
 
   // Slide 4: √ε_r Cancellation Toggle
   const btnCancel = document.getElementById('btn-cancel-toggle');
@@ -52,6 +65,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
     let cancelled = false;
     btnCancel.addEventListener('click', () => {
       cancelled = !cancelled;
+      soundFX.play(cancelled ? 'lock' : 'click');
       stageCancel.classList.toggle('cancel-active', cancelled);
       if (resCancel) resCancel.style.opacity = cancelled ? '1' : '0.38';
       btnCancel.textContent = cancelled ? 'Restore Original Formula' : 'Cancel √εᵣ and 2π';
@@ -67,8 +81,8 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
       el.classList.toggle('revealed', i < count);
       el.classList.toggle('dimmed', i >= count);
     });
-    steps5.forEach((el, i) => el.addEventListener('click', () => { count = i + 1; apply(); }));
-    if (btnNext5) btnNext5.addEventListener('click', () => { count = count >= steps5.length ? 1 : count + 1; apply(); });
+    steps5.forEach((el, i) => el.addEventListener('click', () => { count = i + 1; soundFX.play('click'); apply(); }));
+    if (btnNext5) btnNext5.addEventListener('click', () => { count = count >= steps5.length ? 1 : count + 1; soundFX.play('click'); apply(); });
     apply();
   }
 
@@ -98,7 +112,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
         btnSign.textContent = 'Restore Leading Minus Sign (−)';
       }
     };
-    btnSign.addEventListener('click', () => { hasMinus = !hasMinus; render(); });
+    btnSign.addEventListener('click', () => { hasMinus = !hasMinus; soundFX.play(hasMinus ? 'lock' : 'click'); render(); });
     render();
   }
 
@@ -109,10 +123,15 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
     c7.width = 1040; c7.height = 450;
     const ctx = c7.getContext('2d');
     const L = 0.9068;
-    let probeFrac = 0.0;
+    let probeFrac = 0.0, wasCurveMatched = false;
     c7.addEventListener('mousemove', (e) => {
       const rect = c7.getBoundingClientRect();
       probeFrac = clamp(((e.clientX - rect.left) / rect.width - 0.12) / 0.76, 0, 1);
+      const yCm = probeFrac * (L * 0.5);
+      const rVal = 152.44 * Math.pow(Math.cos((Math.PI * yCm) / L), 2);
+      const nowMatch = Math.abs(rVal - 68.27) < 4.5;
+      if (nowMatch && !wasCurveMatched) soundFX.play('lock', 0.7);
+      wasCurveMatched = nowMatch;
     });
     const draw = () => {
       requestAnimationFrame(draw);
@@ -175,6 +194,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
     b.addEventListener('click', () => {
       fringeBtns.forEach((x) => x.classList.remove('active-tab'));
       b.classList.add('active-tab');
+      soundFX.play('click');
       if (threeCtrl.setFringingFocus) threeCtrl.setFringingFocus(b.dataset.fringe);
       if (fringeHint) fringeHint.textContent = fMsgs[b.dataset.fringe] || '';
     });
@@ -193,6 +213,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
     b.addEventListener('click', () => {
       zcBtns.forEach((x) => x.classList.remove('active-tab'));
       b.classList.add('active-tab');
+      soundFX.play('click');
       if (zcOut) zcOut.textContent = zcMsgs[b.dataset.zcPart] || '';
     });
   });
@@ -219,36 +240,61 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
         verdDegRad.style.color = '#C83228';
       }
     };
-    btnDeg.addEventListener('click', () => setMode(false));
-    btnRad.addEventListener('click', () => setMode(true));
+    btnDeg.addEventListener('click', () => { soundFX.play('click'); setMode(false); });
+    btnRad.addEventListener('click', () => { soundFX.play('lock'); setMode(true); });
     setMode(true);
   }
 
-  // Slide 12: Live 3D Inset-Carving Slider -> updates metrics & Three.js 3D Patch!
+  // Slide 12: Live 3D Inset-Carving Slider -> updates metrics (incl. S11 dB) & Three.js 3D Patch!
   const sliderY0 = document.getElementById('slider-y0');
   const btnSnapY0 = document.getElementById('btn-y0-snap');
   const statsY0 = document.getElementById('lab-s12-stats');
   if (sliderY0) {
     const L = 0.9068, R0 = 152.44, Zc = 68.27;
-    const syncY0 = () => {
+    let wasMatched = false;
+    const syncY0 = (fromUser = false) => {
       const y0 = parseFloat(sliderY0.value);
       const rin = R0 * Math.pow(Math.cos((Math.PI * y0) / L), 2);
       const gamma = Math.abs((rin - Zc) / (rin + Zc));
       const vswr = (1 + gamma) / Math.max(0.001, 1 - gamma);
+      const s11Db = 20 * Math.log10(Math.max(0.001, gamma));
       const matched = gamma < 0.02;
+      if (fromUser) {
+        if (matched && !wasMatched) soundFX.play('lock');
+        else soundFX.play('tick');
+      }
+      wasMatched = matched;
       if (statsY0) {
         statsY0.innerHTML =
           `<span>y₀ = <strong style="color:#F0C475">${y0.toFixed(4)} cm</strong></span>` +
           `<span>R_in(y₀) = <strong style="color:${matched ? '#4ADE80' : '#93C5FD'}">${rin.toFixed(2)} Ω</strong></span>` +
           `<span>|Γ| = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${gamma.toFixed(3)}</strong></span>` +
-          `<span>VSWR = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${vswr.toFixed(2)}</strong></span>`;
+          `<span>VSWR = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${vswr.toFixed(2)}</strong></span>` +
+          `<span>S₁₁ = <strong style="color:${matched ? '#4ADE80' : '#FCA5A5'}">${s11Db.toFixed(1)} dB</strong></span>`;
       }
       if (threeCtrl.updateInset3D) threeCtrl.updateInset3D(y0);
     };
-    sliderY0.addEventListener('input', syncY0);
-    if (btnSnapY0) btnSnapY0.addEventListener('click', () => { sliderY0.value = '0.2418'; syncY0(); });
-    syncY0();
+    sliderY0.addEventListener('input', () => syncY0(true));
+    if (btnSnapY0) {
+      btnSnapY0.addEventListener('click', () => {
+        sliderY0.value = '0.2418';
+        soundFX.play('lock');
+        syncY0(false);
+      });
+    }
+    syncY0(false);
   }
+
+  // Slide 12: Camera View Preset Buttons (Isometric / Top PCB)
+  const insetViewBtns = document.querySelectorAll('[data-inset-view]');
+  insetViewBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      insetViewBtns.forEach((x) => x.classList.remove('active-tab'));
+      b.classList.add('active-tab');
+      soundFX.play('click');
+      if (threeCtrl.setInsetCameraView) threeCtrl.setInsetCameraView(b.dataset.insetView);
+    });
+  });
 
   // Slide 13: 15 dB vs 20 dB Converter
   const g15 = document.getElementById('btn-gain-15');
@@ -262,8 +308,8 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
       if (gBar) gBar.style.width = is20 ? '100%' : '31.6%';
       if (gTxt) gTxt.textContent = is20 ? '20 dB  ⇒  D_c = 100 (Target Linear Directivity)' : '15 dB  ⇒  D_ref = 31.6 (Reference Standard Horn)';
     };
-    g15.addEventListener('click', () => setG(false));
-    g20.addEventListener('click', () => setG(true));
+    g15.addEventListener('click', () => { soundFX.play('click'); setG(false); });
+    g20.addEventListener('click', () => { soundFX.play('lock'); setG(true); });
     setG(true);
   }
 
@@ -275,9 +321,20 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
   if (c14 && sl14) {
     c14.width = 1080; c14.height = 420;
     const ctx = c14.getContext('2d');
-    let hornL = 19.41, t = 0;
-    sl14.addEventListener('input', () => { hornL = parseFloat(sl14.value); });
-    if (opt14) opt14.addEventListener('click', () => { hornL = 19.41; sl14.value = '19.41'; });
+    let hornL = 19.41, t = 0, wasHornOpt = true;
+    sl14.addEventListener('input', () => {
+      hornL = parseFloat(sl14.value);
+      const nowOpt = Math.abs(hornL - 19.41) < 0.6;
+      if (nowOpt && !wasHornOpt) soundFX.play('lock');
+      else soundFX.play('tick');
+      wasHornOpt = nowOpt;
+    });
+    if (opt14) {
+      opt14.addEventListener('click', () => {
+        hornL = 19.41; sl14.value = '19.41'; wasHornOpt = true;
+        soundFX.play('lock');
+      });
+    }
 
     const draw = () => {
       requestAnimationFrame(draw);
@@ -349,6 +406,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
     let st = 2;
     btnStep15.addEventListener('click', () => {
       st = (st + 1) % 3;
+      soundFX.play('click');
       cadD.style.opacity = st >= 1 ? '1' : '0.28';
       cadL.style.opacity = st >= 2 ? '1' : '0.28';
       btnStep15.textContent = st === 0 ? 'Step 1: Reveal Aperture Diameter dₘ'
@@ -356,6 +414,27 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
         : 'Reset Step View';
     });
   }
+
+  // Slide 16: Conical Horn RF Mode (Wavefronts / 3D Bessel Gain Pattern) & Body Finish
+  const hornRfBtns = document.querySelectorAll('[data-horn-rf]');
+  hornRfBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      hornRfBtns.forEach((x) => x.classList.remove('active-tab'));
+      b.classList.add('active-tab');
+      soundFX.play('click');
+      if (threeCtrl.setHornRFMode) threeCtrl.setHornRFMode(b.dataset.hornRf);
+    });
+  });
+
+  const hornFinishBtns = document.querySelectorAll('[data-horn-finish]');
+  hornFinishBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      hornFinishBtns.forEach((x) => x.classList.remove('active-tab'));
+      b.classList.add('active-tab');
+      soundFX.play('click');
+      if (threeCtrl.setHornFinish) threeCtrl.setHornFinish(b.dataset.hornFinish);
+    });
+  });
 
   // Slide 17: Synthesis Cards
   const synCards = document.querySelectorAll('[data-syn]');
@@ -369,6 +448,7 @@ export function initInteractiveControls(threeCtrl, getActiveSlideIndex) {
     c.addEventListener('click', () => {
       synCards.forEach((x) => (x.style.borderColor = ''));
       c.style.borderColor = '#1D5BFF';
+      soundFX.play('click');
       if (synNote) synNote.textContent = synInfo[c.dataset.syn] || '';
     });
   });
